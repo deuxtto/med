@@ -1,5 +1,5 @@
 /* Deuxttò - uso offline. Per forzare l'aggiornamento della cache cambia V. */
-const V = "deuxtto-v2";
+const V = "deuxtto-v3";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-512.png"];
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));

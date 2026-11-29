@@ -75,6 +75,13 @@ header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);pad
 .grow{margin:4px 0 8px}.grow button{display:flex;align-items:center;justify-content:center;gap:8px}
 .gbtn{flex:1}#mapBtn{flex:none;padding:0 16px}
 .sheet .x{z-index:1100}
+#wList{display:flex;flex-direction:column;gap:8px}#wList[hidden]{display:none}
+#wMore b{display:flex;align-items:center;gap:6px}#wMore .i{width:18px;height:18px;transition:transform .15s}#wMore[aria-expanded="true"] .i{transform:rotate(180deg)}
+#lDel{margin:18px 0 0;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;border-color:var(--dg);background:none}
+.thr{display:flex;align-items:center;gap:12px;padding:6px 14px}.thr>span{font-size:14px;color:var(--mut)}
+.sg{flex:1;display:flex;gap:2px;background:var(--bd);border-radius:11px;padding:3px}
+.pop .sg button{flex:1;width:auto;min-height:38px;border-radius:9px;padding:0 4px;font-size:13px;justify-content:center;text-align:center;background:none}
+.pop .sg button.on{background:var(--card);box-shadow:0 1px 3px rgba(0,0,0,.25);font-weight:700}
 html,body{overflow-x:hidden}body{overscroll-behavior-y:contain;-webkit-tap-highlight-color:transparent}body.mo{overflow:hidden}
 .mod{bottom:var(--kb,0px)}
 .sheet{max-height:92%;max-height:92dvh}
@@ -161,8 +168,9 @@ canvas{width:100%;height:auto;background:#fff;border:1px solid var(--bd);border-
     <button id="bNow"><span data-ic="save"></span>Salva ora</button>
     <button id="bData"><span data-ic="folder"></span>Dati e backup</button>
     <hr>
+    <div class="thr"><span>Tema</span><div class="sg" id="thL"><button data-t="auto" type="button">Auto</button><button data-t="light" type="button">Chiaro</button><button data-t="dark" type="button">Scuro</button></div></div>
+    <hr>
     <button id="bOut"><span data-ic="logout"></span>Esci</button>
-    <button id="bDel" class="d"><span data-ic="trash"></span>Elimina utente</button>
   </div>
   <div class="row"><input id="q" type="search" placeholder="Cerca paziente, indirizzo, zona, telefono"><button id="fBtn" class="sq" aria-label="Filtri" data-ic="filter"></button></div>
   <div id="fch" class="chips" style="display:none"></div>
@@ -289,7 +297,6 @@ canvas{width:100%;height:auto;background:#fff;border:1px solid var(--bd);border-
 <div class="mod" id="mProf"><div class="sheet">
   <h2 id="prT">Modifica profilo</h2><label>Nome e cognome</label><input id="prN" autocomplete="off">
   <label>Devo chiamarti</label><div class="chips big" style="margin:0"><button class="chip" id="pM" type="button"><i class="dot" style="background:#2f5f8f"></i>Dottore</button><button class="chip" id="pF" type="button"><i class="dot" style="background:#b23a70"></i>Dottoressa</button></div>
-  <label>Tema</label><div class="chips" id="thL" style="margin:0"><button class="chip" data-t="auto" type="button">Automatico</button><button class="chip" data-t="light" type="button">Chiaro</button><button class="chip" data-t="dark" type="button">Scuro</button></div>
   <div class="btns"><button id="prNo">Annulla</button><button id="prOk" class="p">Salva</button></div>
 </div></div>
 
@@ -308,8 +315,9 @@ canvas{width:100%;height:auto;background:#fff;border:1px solid var(--bd);border-
     <label>Password</label><input id="lP" type="password" autocomplete="current-password">
     <div class="btns"><button id="lOk" class="p">Entra</button></div>
     <div class="btns" style="margin-top:8px"><button id="lBio" type="button" style="display:none"><span data-ic="fingerprint"></span>Entra con impronta o Face ID</button></div></div>
-  <div class="btns" style="flex-direction:column"><button id="lNew"></button><button id="wImp" class="two"><b>Carica un backup</b><span class="sm">Il file che hai salvato con «Salva backup»: contiene pazienti, visite e utenti</span></button><button id="wFold" class="two"><b>Riprendi dalla cartella Lavoro</b><span class="sm">Carica i dati salvati in automatico su questo computer</span></button></div>
+  <div class="btns" style="flex-direction:column"><button id="lNew"></button><button id="wMore" class="two" aria-expanded="false" style="display:none"></button><div id="wList"><button id="wImp" class="two"></button><button id="wFold" class="two"></button></div></div>
   <p class="sm" id="lNote" style="margin-top:14px"></p>
+  <button id="lDel" class="d" style="display:none"></button>
 </div></div>
 
 <script>
@@ -418,8 +426,8 @@ function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";cl
 /* tema chiaro / scuro (bottoncino nel profilo e nella pagina di accesso) */
 const TH={get(){try{return localStorage.getItem("dx-theme")}catch(e){return null}},set(v){try{v?localStorage.setItem("dx-theme",v):localStorage.removeItem("dx-theme")}catch(e){}}};
 function applyTheme(){const t=TH.get();if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;
-  document.querySelectorAll("#thL .chip").forEach(c=>c.classList.toggle("on",c.dataset.t===(t||"auto")))}
-document.querySelectorAll("#thL .chip").forEach(c=>c.onclick=()=>{TH.set(c.dataset.t==="auto"?null:c.dataset.t);applyTheme()});
+  document.querySelectorAll("#thL button").forEach(c=>c.classList.toggle("on",c.dataset.t===(t||"auto")))}
+document.querySelectorAll("#thL button").forEach(c=>c.onclick=()=>{TH.set(c.dataset.t==="auto"?null:c.dataset.t);applyTheme()});
 
 /* storage: IndexedDB */
 function idb(){return new Promise((res,rej)=>{const r=indexedDB.open("visite",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
@@ -671,11 +679,27 @@ function gate(){const has=S.users.length>0;
   $("#lHas").style.display=has?"":"none";
   $("#lSub").textContent=has?"Accedi per vedere i tuoi pazienti":"Benvenuto! Crea il tuo profilo per iniziare";
   $("#lNew").textContent="Crea nuovo utente";$("#lNew").className=has?"":"p";
-  $("#wFold").style.display=FSA?"":"none";
+  const multi=canFolder();   /* da computer due modi di ripristinare: tasto unico «Ho già dei dati» con menu; da telefono solo il backup */
+  $("#wMore").style.display=multi?"":"none";$("#wMore").setAttribute("aria-expanded","false");$("#wList").hidden=multi;$("#wFold").style.display=multi?"":"none";
+  $("#wMore").innerHTML="<b>Ho già dei dati"+ic("down")+"</b><span class=\"sm\">Carica un backup o riprendi dalla cartella Lavoro</span>";
+  $("#wImp").innerHTML=multi?"<b>Da un file di backup</b><span class=\"sm\">Il file che hai salvato con «Salva backup»</span>":"<b>Carica un backup</b><span class=\"sm\">Il file che hai salvato con «Salva backup»: contiene pazienti, visite e utenti</span>";
+  $("#wFold").innerHTML="<b>Dalla cartella Lavoro</b><span class=\"sm\">I dati salvati in automatico su questo computer</span>";
   $("#lNote").textContent=FSA?"I dati restano su questo computer.":"I dati restano su questo telefono.";
   if(has){$("#lD").innerHTML=S.users.map(u=>`<option value="${u.id}">${esc(tit(u)+u.nome)}</option>`).join("");
     try{const l=localStorage.getItem("dx-last");if(S.users.some(u=>u.id===l))$("#lD").value=l}catch(e){}}
-  $("#lP").value="";applyTheme();show("#mLog");bioUi()}
+  $("#lP").value="";applyTheme();show("#mLog");bioUi();lDelUi()}
+function canFolder(){return FSA}
+$("#wMore").onclick=()=>{const l=$("#wList");l.hidden=!l.hidden;$("#wMore").setAttribute("aria-expanded",String(!l.hidden))};
+function lDelUi(){const u=S.users.find(x=>x.id===$("#lD").value),b=$("#lDel");b.style.display=u?"flex":"none";if(u)b.innerHTML=ic("trash")+"Elimina "+esc(tit(u)+u.nome)}
+$("#lDel").onclick=async()=>{const u=S.users.find(x=>x.id===$("#lD").value);if(!u)return;
+  const pts=S.patients.filter(p=>p.own===u.id),pid=new Set(pts.map(p=>p.id));
+  const pw=await ask("Elimina utente","Per eliminare "+tit(u)+u.nome+" scrivi la sua password."+(pts.length?" Verranno eliminati anche i suoi "+pts.length+(pts.length===1?" paziente":" pazienti")+", le loro visite e i suoi dottori.":""),{input:true,ok:"Elimina",danger:1});
+  if(pw===null)return;
+  if(await pwh(pw,unb(u.salt))!==u.hash){toast("Password errata");return}
+  const vs=S.visits.filter(v=>pid.has(v.pid)),drs=S.doctors.filter(d=>d.own===u.id);
+  S.users=S.users.filter(x=>x.id!==u.id);S.patients=S.patients.filter(p=>p.own!==u.id);S.visits=S.visits.filter(v=>!pid.has(v.pid));S.doctors=S.doctors.filter(d=>d.own!==u.id);
+  await save();gate();
+  toastU("Utente eliminato",async()=>{S.users.push(u);S.patients.push(...pts);S.visits.push(...vs);S.doctors.push(...drs);await save();gate()})};
 const SX={u:"",p:""};
 function sexUI(k){$("#"+k+"M").className="chip"+(SX[k]==="m"?" on":"");$("#"+k+"F").className="chip"+(SX[k]==="f"?" on":"")}
 ["u","p"].forEach(k=>{$("#"+k+"M").onclick=()=>{SX[k]="m";sexUI(k)};$("#"+k+"F").onclick=()=>{SX[k]="f";sexUI(k)}});
@@ -711,11 +735,6 @@ $("#bPw").onclick=async()=>{show("#mUser",false);const u=me();if(!u)return;const
   if(await pwh(o,unb(u.salt))!==u.hash){toast("Password errata");return}
   const n=await ask("Nuova password","Almeno 4 caratteri",{input:true,ok:"Salva"});if(!n)return;if(n.length<4){toast("Password troppo corta");return}
   const s=crypto.getRandomValues(new Uint8Array(16));u.salt=b64(s);u.hash=await pwh(n,s);await save();toast("Password cambiata")};
-$("#bDel").onclick=async()=>{show("#mUser",false);const u=me();if(!u)return;const n=P().length;
-  if(n){toast("Hai "+n+" pazienti: cedili prima a un altro utente o a un collega (Cedi)");return}
-  const pw=await ask("Elimina utente","Scrivi la tua password per eliminare "+u.nome+".",{input:true,ok:"Elimina",danger:1});if(pw===null)return;
-  if(await pwh(pw,unb(u.salt))!==u.hash){toast("Password errata");return}
-  S.users=S.users.filter(x=>x.id!==u.id);S.doctors=S.doctors.filter(d=>d.own!==u.id);await save();cur=null;giro=false;xs.clear();render();gate();toast("Utente eliminato")};
 
 /* accesso con impronta o Face ID (WebAuthn, solo su questo dispositivo) */
 let BIO=false;
@@ -723,7 +742,7 @@ let BIO=false;
 const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
 function bioUi(){const u=me();$("#bBio").hidden=!BIO||!u;if(u)$("#bioT").textContent=u.bio?"Disattiva impronta / Face ID":"Attiva impronta / Face ID";
   const ld=S.users.find(x=>x.id===$("#lD").value);$("#lBio").style.display=BIO&&ld&&ld.bio&&$("#lHas").style.display!=="none"?"":"none"}
-$("#lD").onchange=bioUi;
+$("#lD").onchange=()=>{bioUi();lDelUi()};
 $("#bBio").onclick=async()=>{show("#mUser",false);const u=me();if(!u)return;
   if(u.bio){u.bio=null;await save();toast("Accesso biometrico disattivato");bioUi();return}
   try{const c=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:"Deuxttò"},user:{id:new TextEncoder().encode(u.id),name:u.nome,displayName:u.nome},
