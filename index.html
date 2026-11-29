@@ -66,7 +66,8 @@ header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);pad
 
 /* strumenti sopra l'elenco */
 .mon{margin:10px 0 8px}.mon b{flex:1;text-align:center;text-transform:capitalize}
-.mon button{min-width:44px;padding:0}
+.mon button{min-width:44px;padding:0}.mon #monLbl{flex:1;text-transform:capitalize;font-weight:700;border-color:transparent;background:none}
+.mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.mgrid .chip{flex:none;text-transform:capitalize}.mgrid .chip.cur:not(.on){border-color:var(--ac);color:var(--ac)}
 .chips{display:flex;gap:6px;margin:8px 0}
 .chip{flex:1;text-align:center;padding:7px;font-size:14px;min-height:44px}
 .chip.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
@@ -193,7 +194,7 @@ canvas{width:100%;height:auto;background:#fff;border:1px solid var(--bd);border-
 </header>
 
 <div id="tools">
-  <div class="row mon"><button id="prev" aria-label="Mese precedente" data-ic="left"></button><b id="monLbl"></b><button id="next" aria-label="Mese successivo" data-ic="right"></button><button id="bPdf" aria-label="PDF del mese per dottore" data-ic="file"></button></div>
+  <div class="row mon"><button id="prev" aria-label="Mese precedente" data-ic="left"></button><button id="monLbl" aria-label="Scegli il mese"></button><button id="next" aria-label="Mese successivo" data-ic="right"></button><button id="bPdf" aria-label="PDF del mese per dottore" data-ic="file"></button></div>
   <div class="chips" id="st"><button class="chip on" data-f="todo">Da visitare</button><button class="chip" data-f="done">Visitati</button><button class="chip" data-f="all">Tutti</button></div>
   <div class="row grow"><button id="gBtn" class="gbtn p"></button><button id="mapBtn" aria-label="Mappa dei pazienti"><span data-ic="map"></span>Mappa</button></div>
 </div>
@@ -259,6 +260,11 @@ canvas{width:100%;height:auto;background:#fff;border:1px solid var(--bd);border-
   <div class="btns" id="pdAllRow"><button id="pdAll" class="p">Crea tutti i PDF</button></div>
 </div></div>
 
+<div class="mod cl" id="mMon"><div class="sheet">
+  <div class="row mon"><button id="myPrev" aria-label="Anno precedente" data-ic="left"></button><b id="myLbl" style="flex:1;text-align:center"></b><button id="myNext" aria-label="Anno successivo" data-ic="right"></button></div>
+  <div class="mgrid" id="mGrid"></div>
+</div></div>
+
 <div class="mod cl" id="mAdd"><div class="sheet">
   <h2>Aggiungi</h2>
   <div class="ml">
@@ -266,8 +272,10 @@ canvas{width:100%;height:auto;background:#fff;border:1px solid var(--bd);border-
     <button id="aDr"><span data-ic="user"></span>Dottori di riferimento</button>
     <button id="aXls"><span data-ic="table"></span>Importa da Excel / CSV</button>
     <button id="aRec"><span data-ic="download"></span>Ricevi pazienti da un collega</button>
+    <button id="aExp"><span data-ic="upload"></span>Esporta i pazienti in Excel</button>
+    <button id="aTpl"><span data-ic="table"></span>Scarica il modello Excel</button>
   </div>
-  <p class="sm">Excel: colonne <i>Nome, Cognome, Indirizzo, Civico, CAP, Città, Zona, Telefono, Dottore</i> nella prima riga.</p>
+  <p class="sm">Excel: colonne <i>Nome, Cognome, Indirizzo, Civico, CAP, Città, Zona, Telefono, Dottore</i> nella prima riga. Il modello scaricato le ha già tutte; anche l’esportazione, quindi si può reimportare.</p>
 </div></div>
 
 <div class="mod cl" id="mMap"><div class="sheet">
@@ -285,6 +293,7 @@ canvas{width:100%;height:auto;background:#fff;border:1px solid var(--bd);border-
 
 <div class="mod cl" id="mFilt"><div class="sheet">
   <h2>Filtri</h2><div class="sm" id="fCount"></div>
+  <div class="sec">Stato</div><div id="fStato" class="chips wrap"></div>
   <div class="sec">Zona</div><div id="fZones" class="chips wrap"></div>
   <div class="btns"><button id="fClr">Azzera filtri</button></div>
 </div></div>
@@ -339,7 +348,7 @@ canvas{width:100%;height:auto;background:#fff;border:1px solid var(--bd);border-
 
 <script>
 const $=s=>document.querySelector(s);
-const VER="7";   /* versione mostrata nel menu del profilo: alzarla a ogni rilascio (e anche V in sw.js) */
+const VER="8";   /* versione mostrata nel menu del profilo: alzarla a ogni rilascio (e anche V in sw.js) */
 const IP={
 rod:'<path d="M12 2.2v19.6" stroke-width="1.7"/><path d="M17.00 4.90C16.73 4.91 15.97 4.93 15.40 4.95C14.83 4.97 14.17 4.97 13.60 5.05C13.03 5.12 12.50 5.28 12.00 5.40C11.50 5.53 11.04 5.67 10.60 5.80C10.16 5.93 9.72 6.07 9.36 6.20C9.01 6.33 8.68 6.47 8.45 6.60C8.22 6.73 8.04 6.87 7.96 7.00C7.88 7.13 7.88 7.27 7.96 7.40C8.04 7.53 8.22 7.67 8.45 7.80C8.68 7.93 9.01 8.07 9.36 8.20C9.72 8.33 10.16 8.47 10.60 8.60C11.04 8.73 11.53 8.87 12.00 9.00C12.47 9.13 12.96 9.27 13.40 9.40C13.84 9.53 14.28 9.67 14.64 9.80C14.99 9.93 15.32 10.07 15.55 10.20C15.78 10.33 15.96 10.47 16.04 10.60C16.12 10.73 16.12 10.87 16.04 11.00C15.96 11.13 15.78 11.27 15.55 11.40C15.32 11.53 14.99 11.67 14.64 11.80C14.28 11.93 13.84 12.07 13.40 12.20C12.96 12.33 12.47 12.47 12.00 12.60C11.53 12.73 11.04 12.87 10.60 13.00C10.16 13.13 9.72 13.27 9.36 13.40C9.01 13.53 8.68 13.67 8.45 13.80C8.22 13.93 8.04 14.07 7.96 14.20C7.88 14.33 7.88 14.47 7.96 14.60C8.04 14.73 8.22 14.87 8.45 15.00C8.68 15.13 9.01 15.27 9.36 15.40C9.72 15.53 10.16 15.67 10.60 15.80C11.04 15.93 11.53 16.07 12.00 16.20C12.47 16.33 12.96 16.47 13.40 16.60C13.84 16.73 14.28 16.87 14.64 17.00C14.99 17.13 15.32 17.27 15.55 17.40C15.78 17.53 15.96 17.67 16.04 17.80C16.12 17.93 16.12 18.07 16.04 18.20C15.96 18.33 15.78 18.47 15.55 18.60C15.32 18.73 14.99 18.87 14.64 19.00C14.28 19.13 13.84 19.27 13.40 19.40C12.96 19.53 12.47 19.67 12.00 19.80C11.53 19.93 11.04 20.07 10.60 20.20C10.16 20.33 9.72 20.47 9.36 20.60C9.01 20.73 8.60 20.93 8.45 21.00C8.30 21.07 8.45 21.00 8.45 21.00" stroke-width="1.7"/><ellipse cx="16.55" cy="4.95" rx="1.75" ry="1.2" transform="rotate(8 16.55 4.95)" style="fill:currentColor;stroke:none"/>',
 users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.4c2.2.7 3.5 2.6 3.5 5.6"/>',
@@ -424,7 +433,7 @@ function banner(){const t=S.lastBackup,days=t?Math.floor((Date.now()-t)/864e5):n
 /* modello: S={patients[{...,own,dr}],visits[],users[{id,nome,sesso,salt,hash,bio}],doctors[{id,nome,own}]}.
    "utente" = chi entra (vede i propri pazienti); "dottore" = dottore di riferimento del paziente (non entra) */
 let S={patients:[],visits:[],users:[],doctors:[]},month=ym(new Date()),filter="todo",editId=null,sigPid=null,visId=null,dl=null;
-let giro=false,xs=new Set(),zset=new Set(),VL=[],cur=null;
+let giro=false,xs=new Set(),zset=new Set(),nset=new Set(),VL=[],cur=null;
 function migrate(o){o=o||{};o.patients=o.patients||[];o.visits=o.visits||[];
   if(!o.users){const old=Array.isArray(o.doctors)?o.doctors:[];o.users=old.filter(d=>d&&d.salt!==undefined);o.doctors=old.filter(d=>d&&d.salt===undefined)}
   o.doctors=o.doctors||[];
@@ -470,16 +479,18 @@ const isNv=t=>NOTE_OPTS.some(o=>o.t===t&&o.nv);
 const addr=p=>[[p.indirizzo,p.civico].filter(Boolean).join(" "),[p.cap,p.citta].filter(Boolean).join(" ")].filter(Boolean).join(", ");
 function results(){const q=$("#q").value.toLowerCase().trim();
   let L=P().filter(p=>!q||[p.nome,p.cognome,addr(p),p.zona,p.telefono].join(" ").toLowerCase().includes(q));
-  L=L.filter(p=>filter==="all"||(filter==="done")===!!visd(p.id,month));
+  L=L.filter(p=>filter==="all"||(filter==="done")===!!vis(p.id,month));   /* «Visitati» include anche i tentativi senza visita (Irreperibile, Assente, Rifiuta) */
   if(zset.size)L=L.filter(p=>zset.has(p.zona||"__none"));
+  if(nset.size)L=L.filter(p=>{const a=attempt(p.id,month);return a&&(nset.has("__nv")||nset.has(a.nota))});   /* filtro Stato: solo i non visitati (tutti o per motivo) */
   return L.sort(zset.size||giro?streetCmp:byName)}
 function emptyMsg(tot){
   if(!tot)return "Nessun paziente. Tocca + per aggiungerne uno o importa da Excel.";
-  const f=$("#q").value.trim()||zset.size,m=" in "+monLabel(month);
-  const base=filter==="todo"?"Nessun paziente da visitare"+m:filter==="done"?"Nessun paziente visitato"+m:"Nessun paziente";
+  const f=$("#q").value.trim()||zset.size||nset.size,m=" in "+monLabel(month);
+  const base=filter==="todo"?"Nessun paziente da visitare"+m:filter==="done"?"Nessun paziente visitato o con nota"+m:"Nessun paziente";
   return base+(f?" con questa ricerca":"")}
 function fchips(){const a=[];
   if(zset.size)a.push(`<button class="chip on" data-x="z">${zset.size===1?(zset.has("__none")?"Zona non indicata":esc([...zset][0])):zset.size+" zone"}${ic("x")}</button>`);
+  if(nset.size)a.push(`<button class="chip on" data-x="n">${nset.size===1?(nset.has("__nv")?"Non visitati":esc([...nset][0])):nset.size+" motivi"}${ic("x")}</button>`);
   $("#fch").innerHTML=a.join("");$("#fch").style.display=a.length?"flex":"none";$("#fBtn").classList.toggle("p",!!a.length)}
 function gbar(){const b=$("#gbar");b.style.display=giro?"block":"none";document.body.classList.toggle("g",giro);$("#add").style.display=giro?"none":"";
   $("#gBtn").className="gbtn"+(giro?"":" p");$("#gBtn").disabled=!giro&&!VL.length;
@@ -492,15 +503,15 @@ function gbar(){const b=$("#gbar");b.style.display=giro?"block":"none";document.
     if(i>0)u+="&amp;origin="+mk(st[i-1]);
     if(w.length)u+="&amp;waypoints="+w.map(mk).join("%7C");
     links+=`<a class="act" href="${u}" target="_blank" rel="noopener">${ic("route")}${st.length>10?"Percorso "+(i/10+1)+" ("+c.length+")":"Apri percorso ("+c.length+(c.length===1?" tappa)":" tappe)")}</a>`}
-  b.innerHTML=`<div class="row" style="margin-bottom:8px"><b style="flex:1">${ch.length} di ${VL.length} selezionati</b><button id="gAll">Tutti</button><button id="gNone">Nessuno</button></div>`+(skipped?`<div class="sm" style="margin-bottom:6px">${skipped} senza indirizzo: esclusi dal percorso</div>`:"")+(ch.length?`<div class="acts" style="flex-wrap:wrap;margin:0">${links}<button id="gCede" class="act alt">${ic("swap")}Cedi</button></div>`:`<div class="sm">Tocca i pazienti per selezionarli.</div>`)}
+  b.innerHTML=`<div class="row" style="margin-bottom:8px"><b style="flex:1">${ch.length} di ${VL.length} selezionati</b><button id="gAll">Tutti</button><button id="gNone">Nessuno</button></div>`+(skipped?`<div class="sm" style="margin-bottom:6px">${skipped} senza indirizzo: esclusi dal percorso</div>`:"")+(ch.length?`<div class="acts" style="flex-wrap:wrap;margin:0">${links}<button id="gCede" class="act alt">${ic("swap")}Cedi</button><button id="gXls" class="act alt">${ic("table")}Excel</button></div>`:`<div class="sm">Tocca i pazienti per selezionarli.</div>`)}
 function render(){
   applyTheme();
   const L=results();VL=L;fchips();$("#monLbl").textContent=monLabel(month);banner();gbar();
-  const tot=P().length,done=P().filter(p=>visd(p.id,month)).length;
+  const tot=P().length,done=P().filter(p=>visd(p.id,month)).length,nvn=P().filter(p=>attempt(p.id,month)).length;
   const dc=me();$("#userBtn").hidden=!dc;if(dc)fitName();
   const fm=!!dc&&dc.sesso==="f";document.documentElement.dataset.sex=fm?"f":dc?"m":"";$("#hName").textContent=fm?"Deuxttò(rè)":"Deuxttò";setBar();bioUi();
   document.querySelectorAll("#st .chip").forEach(c=>c.classList.toggle("on",c.dataset.f===filter));
-  $("#list").innerHTML=(tot?`<div class="sm">Visitati ${done} su ${tot} in ${monLabel(month)}</div>`:"")+(L.length?L.map(p=>{const v=visd(p.id,month),at=attempt(p.id,month),on=giro?!xs.has(p.id):!!v,dt=x=>new Date(x.date).toLocaleDateString("it-IT");
+  $("#list").innerHTML=(tot?`<div class="sm">Visitati ${done} su ${tot}${nvn?" · non visitati "+nvn:""} in ${monLabel(month)}</div>`:"")+(L.length?L.map(p=>{const v=visd(p.id,month),at=attempt(p.id,month),on=giro?!xs.has(p.id):!!v,dt=x=>new Date(x.date).toLocaleDateString("it-IT");
     const stp=v?`<span class="stp on">Visitato il ${dt(v)}</span>`:at?`<span class="stp at">${esc(at.nota||"Non visitato")} · ${dt(at)}</span>`:`<span class="stp">Da visitare</span>`;
     return `<div class="pt ${giro&&on?"sel":""}" data-id="${p.id}">${giro?`<button class="ck ${on?"on":""}" data-k="${p.id}" aria-label="Seleziona">${on?ic("check"):""}</button>`:""}
     <div class="inf" data-e="${p.id}"><div class="nm"><b>${esc(p.cognome)} ${esc(p.nome)}</b>${stp}</div>
@@ -526,22 +537,33 @@ $("#gBtn").onclick=()=>{giro=!giro;if(!giro)xs.clear();render();if(giro)scrollTo
 $("#gbar").onclick=e=>{
   if(e.target.closest("#gAll")){xs.clear();render()}
   else if(e.target.closest("#gNone")){VL.forEach(p=>xs.add(p.id));render()}
-  else if(e.target.closest("#gCede"))cedi(VL.filter(p=>!xs.has(p.id)).map(p=>p.id))};
+  else if(e.target.closest("#gCede"))cedi(VL.filter(p=>!xs.has(p.id)).map(p=>p.id));
+  else if(e.target.closest("#gXls"))exportPatients(VL.filter(p=>!xs.has(p.id)))};
 $("#q").oninput=render;
 document.querySelectorAll("#st .chip").forEach(c=>c.onclick=()=>{filter=c.dataset.f;render()});
 function shift(n){const[y,m]=month.split("-").map(Number);month=ym(new Date(y,m-1+n,1));render()}
 $("#prev").onclick=()=>shift(-1);$("#next").onclick=()=>shift(1);
+/* scelta diretta del mese: anno con frecce e 12 mesi */
+let MY=0;
+function monGrid(){$("#myLbl").textContent=MY;const now=ym(new Date());
+  $("#mGrid").innerHTML=Array.from({length:12},(_,i)=>{const k=MY+"-"+String(i+1).padStart(2,"0"),n=new Date(MY,i,1).toLocaleDateString("it-IT",{month:"long"});
+    return `<button class="chip${k===month?" on":""}${k===now?" cur":""}" data-m="${k}">${n}</button>`}).join("")}
+$("#monLbl").onclick=()=>{MY=Number(month.split("-")[0]);monGrid();show("#mMon")};
+$("#myPrev").onclick=()=>{MY--;monGrid()};$("#myNext").onclick=()=>{MY++;monGrid()};
+$("#mGrid").onclick=e=>{const b=e.target.closest("[data-m]");if(!b)return;month=b.dataset.m;show("#mMon",false);render()};
 
 /* filtri (zona e dottore fanno parte della ricerca) */
 const fchip=(v,l)=>`<button class="chip ${zset.has(v)?"on":""}" data-k="z" data-v="${esc(v)}">${esc(l)}</button>`;
 function fillFilt(){const mine=P();
   const zs=zones().map(z=>fchip(z,z));if(mine.some(p=>!p.zona))zs.push(fchip("__none","Zona non indicata"));
+  const nc=o=>mine.filter(p=>{const a=attempt(p.id,month);return a&&(!o||a.nota===o)}).length,nch=(v,l)=>`<button class="chip ${nset.has(v)?"on":""}" data-k="n" data-v="${esc(v)}">${esc(l)} (${nc(v==="__nv"?"":v)})</button>`;
+  $("#fStato").innerHTML=nch("__nv","Non visitati")+NOTE_OPTS.filter(o=>o.nv).map(o=>nch(o.t,o.t)).join("");
   $("#fZones").innerHTML=zs.join("")||'<span class="sm">Nessuna zona inserita nei pazienti.</span>';
   $("#fCount").textContent=VL.length+(VL.length===1?" paziente trovato":" pazienti trovati")}
 $("#fBtn").onclick=()=>{fillFilt();show("#mFilt")};
-$("#mFilt").addEventListener("click",e=>{const c=e.target.closest(".chip[data-k]");if(!c)return;const v=c.dataset.v;zset.has(v)?zset.delete(v):zset.add(v);render();fillFilt()});
-$("#fClr").onclick=()=>{zset.clear();render();fillFilt()};
-$("#fch").onclick=e=>{if(e.target.closest("[data-x]")){zset.clear();render()}};
+$("#mFilt").addEventListener("click",e=>{const c=e.target.closest(".chip[data-k]");if(!c)return;const v=c.dataset.v,t=c.dataset.k==="n"?nset:zset;t.has(v)?t.delete(v):t.add(v);if(t===nset&&nset.size&&filter==="todo")filter="done";render();fillFilt()});
+$("#fClr").onclick=()=>{zset.clear();nset.clear();render();fillFilt()};
+$("#fch").onclick=e=>{const b=e.target.closest("[data-x]");if(b){(b.dataset.x==="n"?nset:zset).clear();render()}};
 
 /* aggiungi */
 $("#add").onclick=()=>show("#mAdd");
@@ -549,6 +571,20 @@ $("#aPt").onclick=()=>{show("#mAdd",false);openPt()};
 $("#aDr").onclick=()=>{show("#mAdd",false);docsList();show("#mDocs")};
 $("#aXls").onclick=()=>{show("#mAdd",false);$("#fx").click()};
 $("#aRec").onclick=()=>{show("#mAdd",false);$("#fs").click()};
+/* esporta in Excel: stesse colonne dell'importazione (così il file si può reimportare) */
+const XCOLS=["Nome","Cognome","Indirizzo","Civico","CAP","Città","Zona","Telefono","Dottore"];
+const XW=[16,18,28,8,8,18,16,16,22];
+async function xlsDownload(name,rows,withHelp){try{await needX();
+  const ws=XLSX.utils.aoa_to_sheet([XCOLS,...rows]);ws["!cols"]=XW.map(w=>({wch:w}));ws["!freeze"]={xSplit:0,ySplit:1};
+  const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Pazienti");
+  if(withHelp){const h=XLSX.utils.aoa_to_sheet([["Come compilare il modello"],["Compila il foglio «Pazienti»: una riga per paziente, senza cambiare i titoli delle colonne nella prima riga."],["Obbligatori: Nome oppure Cognome. Gli altri campi sono facoltativi."],["Indirizzo: solo la via (es. Via Roma); il numero va in Civico. Città e CAP servono alla mappa."],["Zona: serve per filtrare l’elenco. Dottore: dottore di riferimento (se non esiste viene creato)."],["I pazienti già presenti (stesso nome, cognome e telefono) non vengono duplicati."],["Poi in Deuxttò: + › Importa da Excel / CSV."]]);h["!cols"]=[{wch:100}];XLSX.utils.book_append_sheet(wb,h,"Istruzioni")}
+  const out=XLSX.write(wb,{bookType:"xlsx",type:"array"});
+  return await saveFile(name,out,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}catch(e){toast("Esportazione non riuscita");return false}}
+const xRow=p=>[p.nome||"",p.cognome||"",p.indirizzo||"",p.civico||"",p.cap||"",p.citta||"",p.zona||"",p.telefono||"",(p.dr&&drName(p.dr))||""];
+const xStamp=()=>new Date().toISOString().slice(0,10);
+function exportPatients(list){const l=[...list].sort(byName);if(!l.length){toast("Nessun paziente da esportare");return}xlsDownload("deuxtto-pazienti-"+xStamp()+".xlsx",l.map(xRow))}
+$("#aExp").onclick=()=>{show("#mAdd",false);exportPatients(P())};
+$("#aTpl").onclick=()=>{show("#mAdd",false);xlsDownload("deuxtto-modello-pazienti.xlsx",[],true)};
 
 /* dottori di riferimento */
 async function newDoctor(){const n=await ask("Nuovo dottore","Nome e cognome del dottore di riferimento",{input:true,text:true,ok:"Aggiungi"});if(!n||!n.trim())return null;
@@ -763,7 +799,7 @@ $("#lOk").onclick=async()=>{const u=S.users.find(x=>x.id===$("#lD").value);if(!u
 function enter(u){cur=u.id;S.patients.forEach(x=>{if(!x.own)x.own=cur});S.doctors.forEach(x=>{if(!x.own)x.own=cur});try{localStorage.setItem("dx-last",cur)}catch(e){}show("#mLog",false);render();if(!u.sesso)openProf(true)}
 $("#lP").onkeydown=e=>{if(e.key==="Enter")$("#lOk").click()};
 $("#wImp").onclick=()=>$("#fj").click();$("#wFold").onclick=()=>$("#bFold").onclick();
-$("#bOut").onclick=()=>{cur=null;giro=false;xs.clear();zset.clear();show("#mUser",false);render();gate()};
+$("#bOut").onclick=()=>{cur=null;giro=false;xs.clear();zset.clear();nset.clear();show("#mUser",false);render();gate()};
 
 /* profilo (menu a tendina) */
 $("#userBtn").onclick=()=>{const u=me();if(!u)return;if($("#mUser").classList.contains("show")){show("#mUser",false);return}
@@ -800,7 +836,7 @@ async function bioLogin(auto){const u=S.users.find(x=>x.id===$("#lD").value);if(
   catch(e){if(!auto){usePw=true;bioUi();setTimeout(()=>$("#lP").focus(),50);toast("Riconoscimento non riuscito ("+((e&&e.name)||"errore")+"): usa la password")}}}
 $("#lBio").onclick=()=>bioLogin(false);
 $("#lTog").onclick=()=>{usePw=!usePw;bioUi();if(usePw)setTimeout(()=>$("#lP").focus(),50)};
-$("#home").onclick=()=>{giro=false;xs.clear();zset.clear();filter="todo";$("#q").value="";month=ym(new Date());render();scrollTo({top:0,behavior:"smooth"})};
+$("#home").onclick=()=>{giro=false;xs.clear();zset.clear();nset.clear();filter="todo";$("#q").value="";month=ym(new Date());render();scrollTo({top:0,behavior:"smooth"})};
 
 /* cedi pazienti */
 let SW=null,CD="file";
