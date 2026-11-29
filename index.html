@@ -8,13 +8,14 @@
 <link rel="icon" type="image/png" href="icon-512.png">
 <link rel="apple-touch-icon" href="icon-512.png">
 <meta name="theme-color" id="tcol" content="#3b4349">
+<meta name="color-scheme" content="light dark">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Deuxttò">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <style>
 /* temi: grigio (accesso), blu (maschio), rosa (femmina); chiaro/scuro automatico o scelto con il bottoncino */
-:root{--bg:#f3f3f1;--card:#fff;--tx:#222629;--mut:#6c7176;--ac:#3b4349;--acx:#fff;--bd:#deded9;--dg:#a8432f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root{--bg:#f3f3f1;--card:#fff;--tx:#222629;--mut:#6c7176;--ac:#3b4349;--acx:#fff;--bd:#deded9;--dg:#a8432f;color-scheme:only light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 :root[data-sex="m"]{--bg:#f1f4f7;--tx:#1f2a33;--mut:#62707c;--ac:#2f5f8f;--bd:#d8e0e7}
 :root[data-sex="f"]{--bg:#fbf3f6;--tx:#2d2328;--mut:#7d6872;--ac:#b23a70;--bd:#ecd8e1}
 @media (prefers-color-scheme:dark){
@@ -75,6 +76,12 @@ header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);pad
 .grow{margin:4px 0 8px}.grow button{display:flex;align-items:center;justify-content:center;gap:8px}
 .gbtn{flex:1}#mapBtn{flex:none;padding:0 16px}
 .sheet .x{z-index:1100}
+.nm{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}.nm b{display:inline!important}
+.stp{font-size:12px;padding:2px 9px;border-radius:12px;border:1px solid var(--bd);color:var(--mut);white-space:nowrap}
+.stp.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}.stp.at{color:var(--tx);border-color:var(--mut);font-weight:600}
+.bkc{background:var(--card);border:1px solid var(--ac);border-radius:12px;padding:12px;margin:8px 0}.bkc .btns{margin-top:10px}
+.bki{width:34px;height:34px;border-radius:50%;background:var(--bd);display:grid;place-items:center;flex:none;color:var(--ac);margin-right:10px}
+.note{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px}.note p{margin:4px 0 10px}.note p:last-child{margin-bottom:0}
 .nopt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:8px 12px;min-height:54px;margin:6px 0}
 .nopt .rd{width:22px;height:22px;border-radius:50%;border:2px solid var(--mut);flex:none;position:relative;background:var(--card)}
 .nopt.on{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}.nopt.on .rd{border-color:var(--ac)}.nopt.on .rd::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--ac)}
@@ -230,6 +237,15 @@ canvas{width:100%;height:auto;background:#fff;border:1px solid var(--bd);border-
   <div class="btns"><button id="sigClear">Cancella</button><button id="sigCancel">Annulla</button><button id="sigOk" class="p">Conferma</button></div>
 </div></div>
 
+<div class="mod cl" id="mAct"><div class="sheet">
+  <h2 id="acT">Paziente</h2><div class="sm" id="acS"></div>
+  <div class="ml" style="margin-top:10px">
+    <button id="acV" class="p"><span data-ic="visit"></span><span id="acVt">Registra la visita</span></button>
+    <button id="acE"><span data-ic="edit"></span>Modifica il paziente</button>
+    <button id="acC"><span data-ic="swap"></span>Cedi il paziente</button>
+  </div>
+</div></div>
+
 <div class="mod cl" id="mVis"><div class="sheet">
   <h2 id="visTitle">Visita</h2><div id="visBody"></div>
   <div class="btns"><button id="visEdit">Modifica valori</button><button id="visDel" class="d">Annulla visita</button></div>
@@ -279,6 +295,7 @@ canvas{width:100%;height:auto;background:#fff;border:1px solid var(--bd);border-
 
 <div class="mod cl" id="mData"><div class="sheet">
   <h2>Dati e backup</h2>
+  <div class="note"><b>Dove sono i miei dati?</b><p>Utenti, pazienti, visite e dottori stanno insieme, nel browser di questo dispositivo. Un backup è <b>un unico file</b> (.json) con tutto, protetto da una password che scegli tu.</p><b>Per usarli su un altro dispositivo</b><p>Qui «Salva backup»; sull’altro dispositivo, nella pagina di accesso, «Ho già dei dati» › «Carica un backup». Ritrovi utenti, pazienti e visite con le stesse password: non serve creare un nuovo utente. L’impronta o Face ID va riattivata.</p></div>
   <div class="ml">
     <button id="bFold"><span data-ic="folder"></span>Dove salvare i dati</button><div id="fInfo" class="sm"></div>
     <button id="bExp" class="p"><span data-ic="upload"></span>Salva backup (cifrato)</button>
@@ -310,9 +327,9 @@ canvas{width:100%;height:auto;background:#fff;border:1px solid var(--bd);border-
   <h2 style="font-size:28px;margin:0;padding:0">Deuxttò</h2>
   <p class="sm" id="lSub" style="margin:4px 0 16px;font-size:15px"></p>
   <div id="lHas" style="text-align:left"><label>Utente</label><select id="lD"></select>
+    <div class="btns" style="margin-top:10px"><button id="lBio" type="button" class="p" style="display:none"><span data-ic="fingerprint"></span>Entra con impronta o Face ID</button></div>
     <label>Password</label><input id="lP" type="password" autocomplete="current-password">
-    <div class="btns"><button id="lOk" class="p">Entra</button></div>
-    <div class="btns" style="margin-top:8px"><button id="lBio" type="button" style="display:none"><span data-ic="fingerprint"></span>Entra con impronta o Face ID</button></div></div>
+    <div class="btns"><button id="lOk" class="p">Entra</button></div></div>
   <div class="btns" style="flex-direction:column"><button id="lNew"></button><button id="wMore" class="two" aria-expanded="false" style="display:none"></button><div id="wList"><button id="wImp" class="two"></button><button id="wFold" class="two"></button></div></div>
   <p class="sm" id="lNote" style="margin-top:14px"></p>
   <button id="lDel" class="d" style="display:none"></button>
@@ -320,7 +337,7 @@ canvas{width:100%;height:auto;background:#fff;border:1px solid var(--bd);border-
 
 <script>
 const $=s=>document.querySelector(s);
-const VER="5";   /* versione mostrata nel menu del profilo: alzarla a ogni rilascio (e anche V in sw.js) */
+const VER="6";   /* versione mostrata nel menu del profilo: alzarla a ogni rilascio (e anche V in sw.js) */
 const IP={
 rod:'<path d="M12 3.5v17.5"/><path d="M12 8c-4.5 0-4.5 3.5 0 3.5s4.5 3.5 0 3.5-4.5 3.5 0 3.5"/><path d="M12 5.5c2.5 0 3.7-1.2 4.5-3"/>',
 users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.4c2.2.7 3.5 2.6 3.5 5.6"/>',
@@ -348,6 +365,8 @@ x:'<path d="M6 6l12 12M18 6L6 18"/>',
 filter:'<path d="M4 5h16l-6 8v6l-4-2v-4z"/>',
 sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
 save:'<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>',
+more:'<circle cx="12" cy="5" r="1.8" style="fill:currentColor;stroke:none"/><circle cx="12" cy="12" r="1.8" style="fill:currentColor;stroke:none"/><circle cx="12" cy="19" r="1.8" style="fill:currentColor;stroke:none"/>',
+visit:'<path d="M9 4h6v3H9z"/><path d="M7 5H6a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-1"/><path d="M9 14l2 2 4-4"/>',
 refresh:'<path d="M20 11a8 8 0 0 0-14-4M4 4v4h4M4 13a8 8 0 0 0 14 4M20 20v-4h-4"/>',
 moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
 map:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
@@ -395,9 +414,9 @@ async function exportData(){
   if(dirH&&dirOk&&await folderSave("Backup",nm,out)){S.lastBackup=Date.now();await save();banner();toast("Backup salvato in Lavoro › Backup");return}
   if(await saveFile(nm,out,"application/json")){S.lastBackup=Date.now();await save();banner();toast("Backup completato")}}
 function stamp(sfx){const d=new Date(),q=n=>String(n).padStart(2,"0");return "deuxtto-"+d.getFullYear()+"-"+q(d.getMonth()+1)+"-"+q(d.getDate())+"_"+q(d.getHours())+q(d.getMinutes())+(sfx||"")+".json"}
-function banner(){const t=S.lastBackup,days=t?Math.floor((Date.now()-t)/864e5):null;
-  const old=S.patients.length&&(days===null||days>=30);
-  $("#bk").innerHTML=old?`<button class="bkb" id="bkGo">${ic("alert")}<span>${days===null?"Nessun backup fatto":"Ultimo backup "+days+" giorni fa"} · tocca per fare il backup</span></button>`:"";
+function banner(){const t=S.lastBackup,days=t?Math.floor((Date.now()-t)/864e5):null;let snz=0;try{snz=+localStorage.getItem("dx-bk-snz")||0}catch(e){}
+  const need=S.patients.length&&(days===null||days>=30)&&!(dirH&&dirOk)&&Date.now()>snz;   /* con la cartella Lavoro attiva i dati si salvano già da soli */
+  $("#bk").innerHTML=need?`<div class="bkc"><div class="row" style="align-items:flex-start"><span class="bki">${ic("save")}</span><div style="flex:1"><b>${days===null?"Fai un backup dei tuoi dati":"L’ultimo backup è di "+days+" giorni fa"}</b><div class="sm">${days===null?"Per ora i dati sono solo su questo dispositivo: se lo perdi o cancelli i dati del browser, li perdi.":"Salvane uno nuovo per non perdere le visite recenti."}</div></div></div><div class="btns"><button id="bkLater">Non ora</button><button id="bkGo" class="p">Salva backup</button></div></div>`:"";
   $("#bkInfo").textContent=t?"Ultimo backup: "+new Date(t).toLocaleDateString("it-IT"):"Nessun backup ancora."}
 
 /* modello: S={patients[{...,own,dr}],visits[],users[{id,nome,sesso,salt,hash,bio}],doctors[{id,nome,own}]}.
@@ -427,7 +446,9 @@ function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";cl
 /* tema chiaro / scuro (bottoncino nel profilo e nella pagina di accesso) */
 const TH={get(){try{return localStorage.getItem("dx-theme")}catch(e){return null}},set(v){try{v?localStorage.setItem("dx-theme",v):localStorage.removeItem("dx-theme")}catch(e){}}};
 function applyTheme(){const t=TH.get();if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;
-  document.querySelectorAll("#thL button").forEach(c=>c.classList.toggle("on",c.dataset.t===(t||"auto")))}
+  document.querySelectorAll("#thL button").forEach(c=>c.classList.toggle("on",c.dataset.t===(t||"auto")));setBar()}
+/* la barra di stato di Android prende il colore dello sfondo del tema scelto (non un blu fisso) */
+function setBar(){const c=getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();if(c)$("#tcol").content=c}
 document.querySelectorAll("#thL button").forEach(c=>c.onclick=()=>{TH.set(c.dataset.t==="auto"?null:c.dataset.t);applyTheme()});
 
 /* storage: IndexedDB */
@@ -475,21 +496,30 @@ function render(){
   const L=results();VL=L;fchips();$("#monLbl").textContent=monLabel(month);banner();gbar();
   const tot=P().length,done=P().filter(p=>visd(p.id,month)).length;
   const dc=me();$("#userBtn").hidden=!dc;if(dc)fitName();
-  const fm=!!dc&&dc.sesso==="f";document.documentElement.dataset.sex=fm?"f":dc?"m":"";$("#hName").textContent=fm?"Deuxttò(rè)":"Deuxttò";$("#tcol").content=fm?"#b23a70":dc?"#2f5f8f":"#3b4349";bioUi();
+  const fm=!!dc&&dc.sesso==="f";document.documentElement.dataset.sex=fm?"f":dc?"m":"";$("#hName").textContent=fm?"Deuxttò(rè)":"Deuxttò";setBar();bioUi();
   document.querySelectorAll("#st .chip").forEach(c=>c.classList.toggle("on",c.dataset.f===filter));
-  $("#list").innerHTML=(tot?`<div class="sm">Visitati ${done} su ${tot} in ${monLabel(month)}</div>`:"")+(L.length?L.map(p=>{const v=visd(p.id,month),at=attempt(p.id,month),on=giro?!xs.has(p.id):!!v;
-    return `<div class="pt ${giro&&on?"sel":""}" data-id="${p.id}"><button class="ck ${on?"on":""}" data-k="${p.id}" aria-label="${giro?"Seleziona":"Visitato"}">${on?ic("check"):""}</button>
-    <div class="inf" data-e="${p.id}"><b>${esc(p.cognome)} ${esc(p.nome)}</b>
+  $("#list").innerHTML=(tot?`<div class="sm">Visitati ${done} su ${tot} in ${monLabel(month)}</div>`:"")+(L.length?L.map(p=>{const v=visd(p.id,month),at=attempt(p.id,month),on=giro?!xs.has(p.id):!!v,dt=x=>new Date(x.date).toLocaleDateString("it-IT");
+    const stp=v?`<span class="stp on">Visitato il ${dt(v)}</span>`:at?`<span class="stp at">${esc(at.nota||"Non visitato")} · ${dt(at)}</span>`:`<span class="stp">Da visitare</span>`;
+    return `<div class="pt ${giro&&on?"sel":""}" data-id="${p.id}">${giro?`<button class="ck ${on?"on":""}" data-k="${p.id}" aria-label="Seleziona">${on?ic("check"):""}</button>`:""}
+    <div class="inf" data-e="${p.id}"><div class="nm"><b>${esc(p.cognome)} ${esc(p.nome)}</b>${stp}</div>
     ${p.telefono?`<span class="ad">${esc(p.telefono)}</span>`:""}${addr(p)?`<span class="ad">${esc(addr(p))}</span>`:""}${p.zona?`<span class="sm">Zona: ${esc(p.zona)}</span>`:""}${p.dr&&drName(p.dr)?`<span class="sm">Dott. ${esc(drName(p.dr))}</span>`:""}
     <div class="acts"><a class="act ${p.telefono?"":"off"}" href="tel:${esc((p.telefono||"").replace(/[^\d+]/g,""))}">${ic("phone")}Chiama</a><a class="act ${addr(p)?"":"off"}" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(addr(p)+", Italia")}" target="_blank" rel="noopener">${ic("pin")}Mappa</a></div>
-    ${v?`<span class="sm">Visitato il ${new Date(v.date).toLocaleDateString("it-IT")}${vtxt(v)?" · "+vtxt(v):""}</span>`:""}${v&&v.nota?`<span class="sm nt">${esc(v.nota)}</span>`:""}${at?`<span class="sm nt">${esc(at.nota||"Non visitato")} · ${new Date(at.date).toLocaleDateString("it-IT")}</span>`:""}</div>
-    <button data-e="${p.id}" aria-label="Modifica">${ic("edit")}</button></div>`}).join(""):`<div class="empty">${emptyMsg(tot)}</div>`);
+    ${v&&vtxt(v)?`<span class="sm">${esc(vtxt(v))}</span>`:""}${v&&v.nota?`<span class="sm nt">${esc(v.nota)}</span>`:""}</div>
+    ${giro?"":`<button data-e="${p.id}" aria-label="Azioni: visita, modifica, cedi">${ic("more")}</button>`}</div>`}).join(""):`<div class="empty">${emptyMsg(tot)}</div>`);
 }
-$("#bk").onclick=e=>{if(e.target.closest("#bkGo"))exportData()};
+$("#bk").onclick=e=>{if(e.target.closest("#bkGo"))exportData();else if(e.target.closest("#bkLater")){try{localStorage.setItem("dx-bk-snz",String(Date.now()+7*864e5))}catch(x){}banner()}};
 $("#list").onclick=e=>{
   if(giro){const c=e.target.closest(".pt");if(c&&!e.target.closest("a,button[data-e]")){const id=c.dataset.id;xs.has(id)?xs.delete(id):xs.add(id);render();return}}
-  const k=e.target.closest("[data-k]");if(k){const id=k.dataset.k,v=visd(id,month);if(v)showVisit(v);else openVisit(id);return}
-  const b=e.target.closest("button[data-e]")||(!e.target.closest("a")&&e.target.closest(".inf"));if(b)openPt(b.dataset.e)};
+  const b=e.target.closest("button[data-e]")||(!e.target.closest("a")&&e.target.closest(".inf"));if(b)openAct(b.dataset.e)};
+/* azioni sul paziente: visita, modifica, cedi (tasto ⋮ o tocco sulla card) */
+let ACT=null;
+function openAct(id){const p=S.patients.find(x=>x.id===id);if(!p)return;ACT=id;const v=visd(id,month),at=attempt(id,month),dt=x=>new Date(x.date).toLocaleDateString("it-IT");
+  $("#acT").textContent=p.cognome+" "+p.nome;
+  $("#acS").textContent=up1(monLabel(month))+": "+(v?"visitato il "+dt(v):at?(at.nota||"non visitato")+" il "+dt(at):"da visitare");
+  $("#acVt").textContent=v?"Vedi o modifica la visita":"Registra la visita";show("#mAct")}
+$("#acV").onclick=()=>{const id=ACT;show("#mAct",false);const v=visd(id,month);if(v)showVisit(v);else openVisit(id)};
+$("#acE").onclick=()=>{const id=ACT;show("#mAct",false);openPt(id)};
+$("#acC").onclick=()=>{const id=ACT;show("#mAct",false);cedi([id])};
 $("#gBtn").onclick=()=>{giro=!giro;if(!giro)xs.clear();render();if(giro)scrollTo({top:0,behavior:"smooth"})};
 $("#gbar").onclick=e=>{
   if(e.target.closest("#gAll")){xs.clear();render()}
@@ -697,7 +727,8 @@ function gate(){const has=S.users.length>0;
   $("#lNote").textContent=FSA?"I dati restano su questo computer.":"I dati restano su questo telefono.";
   if(has){$("#lD").innerHTML=S.users.map(u=>`<option value="${u.id}">${esc(tit(u)+u.nome)}</option>`).join("");
     try{const l=localStorage.getItem("dx-last");if(S.users.some(u=>u.id===l))$("#lD").value=l}catch(e){}}
-  $("#lP").value="";applyTheme();show("#mLog");bioUi();lDelUi()}
+  $("#lP").value="";applyTheme();show("#mLog");bioUi();lDelUi();
+  if(FIRSTGATE){FIRSTGATE=false;setTimeout(()=>bioLogin(true),500)}}
 function canFolder(){return FSA}
 $("#wMore").onclick=()=>{const l=$("#wList");l.hidden=!l.hidden;$("#wMore").setAttribute("aria-expanded",String(!l.hidden))};
 function lDelUi(){const u=S.users.find(x=>x.id===$("#lD").value),b=$("#lDel");b.style.display=u?"flex":"none";if(u)b.innerHTML=ic("trash")+"Elimina "+esc(tit(u)+u.nome)}
@@ -747,20 +778,23 @@ $("#bPw").onclick=async()=>{show("#mUser",false);const u=me();if(!u)return;const
   const s=crypto.getRandomValues(new Uint8Array(16));u.salt=b64(s);u.hash=await pwh(n,s);await save();toast("Password cambiata")};
 
 /* accesso con impronta o Face ID (WebAuthn, solo su questo dispositivo) */
-let BIO=false;
+let BIO=null,FIRSTGATE=true;
 (async()=>{try{BIO=!!window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()}catch(e){BIO=false}bioUi()})();
 const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
 function bioUi(){const u=me();$("#bBio").hidden=!BIO||!u;if(u)$("#bioT").textContent=u.bio?"Disattiva impronta / Face ID":"Attiva impronta / Face ID";
-  const ld=S.users.find(x=>x.id===$("#lD").value);$("#lBio").style.display=BIO&&ld&&ld.bio&&$("#lHas").style.display!=="none"?"":"none"}
+  /* il tasto si mostra a chi ha già attivato l'accesso su questo dispositivo, senza dipendere dal rilevamento (su alcuni telefoni arriva tardi o fallisce all'avvio) */
+  const ld=S.users.find(x=>x.id===$("#lD").value),show=!!(ld&&ld.bio&&$("#lHas").style.display!=="none");
+  $("#lBio").style.display=show?"":"none";$("#lOk").className=show?"":"p"}
 $("#lD").onchange=()=>{bioUi();lDelUi()};
 $("#bBio").onclick=async()=>{show("#mUser",false);const u=me();if(!u)return;
   if(u.bio){u.bio=null;await save();toast("Accesso biometrico disattivato");bioUi();return}
   try{const c=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:"Deuxttò"},user:{id:new TextEncoder().encode(u.id),name:u.nome,displayName:u.nome},
     pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"discouraged"},timeout:60000,attestation:"none"}});
     u.bio=b64(new Uint8Array(c.rawId));await save();toast("Accesso biometrico attivato")}catch(e){toast("Non è stato possibile attivarlo su questo dispositivo")}bioUi()};
-$("#lBio").onclick=async()=>{const u=S.users.find(x=>x.id===$("#lD").value);if(!u||!u.bio)return;
-  try{await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:"public-key",id:unb(u.bio)}],userVerification:"required",timeout:60000}});enter(u)}
-  catch(e){toast("Riconoscimento non riuscito: usa la password")}};
+async function bioLogin(auto){const u=S.users.find(x=>x.id===$("#lD").value);if(!u||!u.bio||!$("#mLog").classList.contains("show"))return;
+  try{await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:"public-key",id:unb(u.bio),transports:["internal"]}],userVerification:"required",timeout:60000}});enter(u)}
+  catch(e){if(!auto)toast("Riconoscimento non riuscito ("+((e&&e.name)||"errore")+"): usa la password")}}
+$("#lBio").onclick=()=>bioLogin(false);
 $("#home").onclick=()=>{giro=false;xs.clear();zset.clear();filter="todo";$("#q").value="";month=ym(new Date());render();scrollTo({top:0,behavior:"smooth"})};
 
 /* cedi pazienti */
