@@ -2,7 +2,7 @@
    File dell'app: RETE PRIMA (con internet si vede sempre l'ultima versione; senza rete o con rete molto lenta si usa la copia salvata).
    Librerie su cdnjs (hanno la versione nel nome): copia salvata prima.
    Non serve più cambiare V per far arrivare un aggiornamento; V serve solo a ripulire la vecchia copia salvata. */
-const V = "deuxtto-v4";
+const V = "deuxtto-v5";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-512.png"];
 self.addEventListener("install", e => {
   /* cache:"reload" salta anche la cache HTTP di GitHub Pages (circa 10 minuti) */

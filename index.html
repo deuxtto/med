@@ -75,6 +75,10 @@ header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);pad
 .grow{margin:4px 0 8px}.grow button{display:flex;align-items:center;justify-content:center;gap:8px}
 .gbtn{flex:1}#mapBtn{flex:none;padding:0 16px}
 .sheet .x{z-index:1100}
+.nopt{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:8px 12px;min-height:54px;margin:6px 0}
+.nopt .rd{width:22px;height:22px;border-radius:50%;border:2px solid var(--mut);flex:none;position:relative;background:var(--card)}
+.nopt.on{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}.nopt.on .rd{border-color:var(--ac)}.nopt.on .rd::after{content:"";position:absolute;inset:3px;border-radius:50%;background:var(--ac)}
+.nopt b{display:block}.nopt .sm{display:block}#vAltW{margin:6px 0}
 #upd{position:fixed;left:12px;right:12px;top:calc(8px + env(safe-area-inset-top,0px));z-index:50;display:flex;align-items:center;gap:10px;background:var(--tx);color:var(--bg);border-radius:14px;padding:6px 6px 6px 14px;box-shadow:0 4px 16px rgba(0,0,0,.3)}
 #upd[hidden]{display:none}#upd span{flex:1}#upd button{min-height:40px}
 #wList{display:flex;flex-direction:column;gap:8px}#wList[hidden]{display:none}
@@ -211,8 +215,11 @@ canvas{width:100%;height:auto;background:#fff;border:1px solid var(--bd);border-
   <h2 id="vfT">Visita</h2>
   <label>Pressione arteriosa (mmHg)</label>
   <div class="pa"><input id="vPs" inputmode="numeric" maxlength="3" placeholder="Massima" aria-label="Pressione massima" autocomplete="off" enterkeyhint="next"><b>/</b><input id="vPd" inputmode="numeric" maxlength="3" placeholder="Minima" aria-label="Pressione minima" autocomplete="off" enterkeyhint="next"></div>
-  <label>Saturazione (%)</label><input id="vSp" inputmode="numeric" maxlength="3" placeholder="Per esempio 97" autocomplete="off" enterkeyhint="done">
-  <label>Note</label><select id="vNt"></select>
+  <div class="row" style="align-items:flex-start"><div style="flex:1"><label>Saturazione (%)</label><input id="vSp" inputmode="numeric" maxlength="3" placeholder="Per esempio 97" autocomplete="off" enterkeyhint="next"></div>
+    <div style="flex:1"><label>Frequenza cardiaca (bpm)</label><input id="vFc" inputmode="numeric" maxlength="3" placeholder="Per esempio 72" autocomplete="off" enterkeyhint="done"></div></div>
+  <label>Note (facoltative)</label>
+  <div id="vNl"></div>
+  <div id="vAltW" style="display:none"><input id="vAlt" maxlength="80" placeholder="Scrivi la nota" autocapitalize="sentences" enterkeyhint="done"></div>
   <div class="btns"><button id="vfNo">Annulla</button><button id="vfOk" class="p">Avanti: firma</button></div>
 </div></div>
 
@@ -313,7 +320,7 @@ canvas{width:100%;height:auto;background:#fff;border:1px solid var(--bd);border-
 
 <script>
 const $=s=>document.querySelector(s);
-const VER="4";   /* versione mostrata nel menu del profilo: alzarla a ogni rilascio (e anche V in sw.js) */
+const VER="5";   /* versione mostrata nel menu del profilo: alzarla a ogni rilascio (e anche V in sw.js) */
 const IP={
 rod:'<path d="M12 3.5v17.5"/><path d="M12 8c-4.5 0-4.5 3.5 0 3.5s4.5 3.5 0 3.5-4.5 3.5 0 3.5"/><path d="M12 5.5c2.5 0 3.7-1.2 4.5-3"/>',
 users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.4c2.2.7 3.5 2.6 3.5 5.6"/>',
@@ -400,7 +407,8 @@ let giro=false,xs=new Set(),zset=new Set(),VL=[],cur=null;
 function migrate(o){o=o||{};o.patients=o.patients||[];o.visits=o.visits||[];
   if(!o.users){const old=Array.isArray(o.doctors)?o.doctors:[];o.users=old.filter(d=>d&&d.salt!==undefined);o.doctors=old.filter(d=>d&&d.salt===undefined)}
   o.doctors=o.doctors||[];
-  o.patients.forEach(p=>{if(p.doc!==undefined){if(!p.own)p.own=p.doc;delete p.doc}});return o}
+  o.patients.forEach(p=>{if(p.doc!==undefined){if(!p.own)p.own=p.doc;delete p.doc}});
+  o.visits.forEach(v=>{if(v.nota==="Chiamata senza risposta")v.nota="Irreperibile"});return o}
 const P=()=>S.patients.filter(p=>cur&&p.own===cur);
 const D=()=>S.doctors.filter(d=>d.own===cur);
 const drName=id=>(S.doctors.find(d=>d.id===id)||{}).nome||"";
@@ -432,9 +440,9 @@ const vis=(pid,m)=>S.visits.find(v=>v.pid===pid&&v.month===m);
 const visd=(pid,m)=>{const v=vis(pid,m);return v&&!v.nv?v:null};          /* visita fatta */
 const attempt=(pid,m)=>{const v=vis(pid,m);return v&&v.nv?v:null};       /* tentativo senza visita (assente, nessuna risposta) */
 const up1=t=>t.charAt(0).toUpperCase()+t.slice(1);
-const vtxt=v=>[v.pas&&v.pad?"PA "+v.pas+"/"+v.pad:"",v.spo2?"SpO2 "+v.spo2+"%":""].filter(Boolean).join(" · ");
+const vtxt=v=>[v.pas&&v.pad?"PA "+v.pas+"/"+v.pad:"",v.spo2?"SpO2 "+v.spo2+"%":"",v.fc?"FC "+v.fc:""].filter(Boolean).join(" · ");
 /* Opzioni delle note: per ora due, da modificare in seguito. nv:true = il paziente non è stato visitato (nessuna firma) */
-const NOTE_OPTS=[{t:"Chiamata senza risposta",nv:true},{t:"Assente",nv:true}];
+const NOTE_OPTS=[{t:"Irreperibile",h:"Chiamata senza risposta",nv:true},{t:"Assente",h:"Arrivato dal paziente e non c’è",nv:true},{t:"Rifiuta la visita",h:"Non vuole essere visitato",nv:true}];   /* + «Altro» con testo libero (nota di una visita normale) */
 const isNv=t=>NOTE_OPTS.some(o=>o.t===t&&o.nv);
 const addr=p=>[[p.indirizzo,p.civico].filter(Boolean).join(" "),[p.cap,p.citta].filter(Boolean).join(" ")].filter(Boolean).join(", ");
 function results(){const q=$("#q").value.toLowerCase().trim();
@@ -557,23 +565,31 @@ function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.
 cv.addEventListener("pointerdown",e=>{drawing=true;cv.setPointerCapture(e.pointerId);const[x,y]=pos(e);cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+.1,y+.1);cx.stroke();inked=true});
 cv.addEventListener("pointermove",e=>{if(!drawing)return;const[x,y]=pos(e);cx.lineTo(x,y);cx.stroke()});
 ["pointerup","pointercancel"].forEach(t=>cv.addEventListener(t,()=>drawing=false));
-let VF=null,PEND=null;
+let VF=null,PEND=null,NSEL="";
+const noteRow=(v,t,h)=>`<button type="button" class="nopt${NSEL===v?" on":""}" data-n="${esc(v)}" aria-pressed="${NSEL===v}"><i class="rd"></i><span><b>${esc(t)}</b>${h?`<span class="sm">${esc(h)}</span>`:""}</span></button>`;
+function noteUi(){$("#vNl").innerHTML=NOTE_OPTS.map(o=>noteRow(o.t,o.t,o.h)).join("")+noteRow("__altro","Altro","Scrivi una nota a parte");
+  $("#vAltW").style.display=NSEL==="__altro"?"":"none";vfBtn()}
 function openVisit(pid,editV,mo){const p=S.patients.find(x=>x.id===pid);if(!p)return;const m=editV?editV.month:(mo||month);
   VF={pid,month:m,edit:editV?editV.id:null};PEND=null;
-  const old=editV||S.visits.find(v=>v.pid===pid&&v.month===m&&v.nv)||{};
+  const old=editV||S.visits.find(v=>v.pid===pid&&v.month===m&&v.nv)||{},n=old.nota||"";
   $("#vfT").textContent=(editV?"Valori · ":"Visita · ")+p.cognome+" "+p.nome+" · "+monLabel(m);
-  $("#vNt").innerHTML='<option value="">Nessuna</option>'+NOTE_OPTS.map(o=>`<option>${esc(o.t)}</option>`).join("");
-  $("#vPs").value=old.pas||"";$("#vPd").value=old.pad||"";$("#vSp").value=old.spo2||"";$("#vNt").value=old.nota||"";
-  vfBtn();show("#mVf")}
-function vfBtn(){$("#vfOk").textContent=VF&&(VF.edit||isNv($("#vNt").value))?"Salva":"Avanti: firma"}
-$("#vNt").onchange=vfBtn;$("#vfNo").onclick=()=>show("#mVf",false);
-["#vPs","#vPd","#vSp"].forEach(i=>$(i).oninput=e=>{const t=e.target;t.value=t.value.replace(/\D/g,"");if(i==="#vPs"&&t.value.length===3)$("#vPd").focus()});
-function vfRead(){const g=i=>$(i).value.trim(),pas=g("#vPs"),pad=g("#vPd"),sp=g("#vSp"),n=Number;
+  NSEL=!n?"":NOTE_OPTS.some(o=>o.t===n)?n:"__altro";$("#vAlt").value=NSEL==="__altro"?n:"";
+  $("#vPs").value=old.pas||"";$("#vPd").value=old.pad||"";$("#vSp").value=old.spo2||"";$("#vFc").value=old.fc||"";
+  noteUi();show("#mVf")}
+function vfBtn(){$("#vfOk").textContent=VF&&(VF.edit||isNv(NSEL))?"Salva":"Avanti: firma"}
+$("#vNl").onclick=e=>{const b=e.target.closest("[data-n]");if(!b)return;NSEL=NSEL===b.dataset.n?"":b.dataset.n;noteUi();if(NSEL==="__altro")setTimeout(()=>$("#vAlt").focus(),50)};
+$("#vfNo").onclick=()=>show("#mVf",false);
+["#vPs","#vPd","#vSp","#vFc"].forEach(i=>$(i).oninput=e=>{const t=e.target;t.value=t.value.replace(/\D/g,"");if(i==="#vPs"&&t.value.length===3)$("#vPd").focus()});
+function vfRead(){const g=i=>$(i).value.trim(),n=Number;
+  if(isNv(NSEL))return{pas:"",pad:"",spo2:"",fc:"",nota:NSEL};      /* paziente non visitato: nessun valore */
+  const pas=g("#vPs"),pad=g("#vPd"),sp=g("#vSp"),fc=g("#vFc");
   if((pas&&!pad)||(!pas&&pad)){toast("Inserisci pressione massima e minima");return null}
   if(pas&&(n(pas)<60||n(pas)>260||n(pad)<30||n(pad)>160)){toast("Pressione fuori dai valori plausibili");return null}
   if(pas&&n(pas)<=n(pad)){toast("La massima deve essere maggiore della minima");return null}
   if(sp&&(n(sp)<50||n(sp)>100)){toast("Saturazione fuori dai valori plausibili");return null}
-  return{pas,pad,spo2:sp,nota:$("#vNt").value}}
+  if(fc&&(n(fc)<30||n(fc)>220)){toast("Frequenza cardiaca fuori dai valori plausibili");return null}
+  let nota=NSEL;if(NSEL==="__altro"){nota=g("#vAlt");if(!nota){toast("Scrivi la nota oppure togli «Altro»");return null}}
+  return{pas,pad,spo2:sp,fc,nota}}
 $("#vfOk").onclick=async()=>{const d=vfRead();if(!d||!VF)return;
   if(VF.edit){if(isNv(d.nota)){toast("Per segnare un’assenza annulla prima la visita");return}
     Object.assign(S.visits.find(x=>x.id===VF.edit),d);await save();show("#mVf",false);render();toast("Valori salvati");return}
@@ -591,8 +607,8 @@ function showVisit(v){visId=v.id;const p=S.patients.find(x=>x.id===v.pid);if(!p)
   $("#visTitle").textContent=p.cognome+" "+p.nome+" · "+monLabel(v.month);
   const kv=(a,b)=>`<div class="kv"><span>${a}</span><b>${esc(b)}</b></div>`;
   $("#visBody").innerHTML=`<div class="sm" style="margin-bottom:4px">${v.nv?"Non visitato":"Visita"} · ${new Date(v.date).toLocaleString("it-IT")}</div>`
-    +(v.pas&&v.pad?kv("Pressione arteriosa",v.pas+"/"+v.pad+" mmHg"):"")+(v.spo2?kv("Saturazione",v.spo2+"%"):"")+(v.nota?kv("Note",v.nota):"")
-    +(!(v.pas||v.spo2||v.nota)?`<div class="sm">Nessun valore inserito.</div>`:"")
+    +(v.pas&&v.pad?kv("Pressione arteriosa",v.pas+"/"+v.pad+" mmHg"):"")+(v.spo2?kv("Saturazione",v.spo2+"%"):"")+(v.fc?kv("Frequenza cardiaca",v.fc+" bpm"):"")+(v.nota?kv("Note",v.nota):"")
+    +(!(v.pas||v.spo2||v.fc||v.nota)?`<div class="sm">Nessun valore inserito.</div>`:"")
     +(v.sig?`<img src="${v.sig}" alt="Firma" style="width:100%;background:#fff;border-radius:10px;margin-top:10px">`:"");
   $("#visEdit").textContent=v.nv?"Registra la visita":"Modifica valori";$("#visDel").textContent=v.nv?"Elimina la nota":"Annulla visita";show("#mVis")}
 $("#visEdit").onclick=()=>{const v=S.visits.find(x=>x.id===visId);if(!v)return;show("#mVis",false);if(v.nv)openVisit(v.pid,null,v.month);else openVisit(v.pid,v)};
@@ -642,10 +658,11 @@ async function makePdf(g){await needP();const{jsPDF}=window.jspdf,d=new jsPDF({u
     d.setFont(undefined,"bold");d.setFontSize(11);d.text(p.cognome+" "+p.nome,14,y);d.setFont(undefined,"normal");d.setFontSize(9);
     d.text((v.nv?"Non visitato · ":"Visita del ")+new Date(v.date).toLocaleDateString("it-IT"),14,y+5);
     d.text(d.splitTextToSize(addr(p)+(p.telefono?" · Tel. "+p.telefono:""),112),14,y+10);
-    const vals=[v.pas&&v.pad?"Pressione arteriosa: "+v.pas+"/"+v.pad+" mmHg":"",v.spo2?"Saturazione: "+v.spo2+"%":""].filter(Boolean).join("     ");
-    d.text(vals||"Valori non rilevati",14,y+17);d.text("Note: "+(v.nota||"-"),14,y+22);
+    const vals=[v.pas&&v.pad?"PA "+v.pas+"/"+v.pad+" mmHg":"",v.spo2?"SpO2 "+v.spo2+"%":"",v.fc?"FC "+v.fc+" bpm":""].filter(Boolean).join("     ");
+    const no=NOTE_OPTS.find(o=>o.t===v.nota),nl=d.splitTextToSize("Note: "+(v.nota?(no?v.nota+" ("+no.h.charAt(0).toLowerCase()+no.h.slice(1)+")":v.nota):"-"),132),ex=(nl.length-1)*4;
+    d.text(vals||"Valori non rilevati",14,y+17);d.text(nl,14,y+22);
     if(v.sig)d.addImage(v.sig,"PNG",150,y+2,44,18);else{d.setTextColor(120);d.text("Firma non disponibile",150,y+12);d.setTextColor(0)}
-    d.setDrawColor(210);d.line(14,y+27,196,y+27);y+=32});
+    d.setDrawColor(210);d.line(14,y+27+ex,196,y+27+ex);y+=32+ex});
   if(y>228){d.addPage();head();y=44}
   y+=6;d.setFontSize(10);d.text("Pazienti nel report: "+g.items.length+" (visitati: "+ok+")",14,y);y+=22;
   d.text("Data: ____ / ____ / ________",14,y);d.line(120,y,196,y);d.setFontSize(9);d.text("Firma del dottore",120,y+5);
