@@ -75,6 +75,8 @@ header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);pad
 .grow{margin:4px 0 8px}.grow button{display:flex;align-items:center;justify-content:center;gap:8px}
 .gbtn{flex:1}#mapBtn{flex:none;padding:0 16px}
 .sheet .x{z-index:1100}
+#upd{position:fixed;left:12px;right:12px;top:calc(8px + env(safe-area-inset-top,0px));z-index:50;display:flex;align-items:center;gap:10px;background:var(--tx);color:var(--bg);border-radius:14px;padding:6px 6px 6px 14px;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+#upd[hidden]{display:none}#upd span{flex:1}#upd button{min-height:40px}
 #wList{display:flex;flex-direction:column;gap:8px}#wList[hidden]{display:none}
 #wMore b{display:flex;align-items:center;gap:6px}#wMore .i{width:18px;height:18px;transition:transform .15s}#wMore[aria-expanded="true"] .i{transform:rotate(180deg)}
 #lDel{margin:18px 0 0;width:100%;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;border-color:var(--dg);background:none}
@@ -171,6 +173,8 @@ canvas{width:100%;height:auto;background:#fff;border:1px solid var(--bd);border-
     <div class="thr"><span>Tema</span><div class="sg" id="thL"><button data-t="auto" type="button">Auto</button><button data-t="light" type="button">Chiaro</button><button data-t="dark" type="button">Scuro</button></div></div>
     <hr>
     <button id="bOut"><span data-ic="logout"></span>Esci</button>
+    <hr>
+    <button id="bUpd"><span data-ic="refresh"></span>Aggiorna l’app<span class="sm" id="ver" style="margin-left:auto"></span></button>
   </div>
   <div class="row"><input id="q" type="search" placeholder="Cerca paziente, indirizzo, zona, telefono"><button id="fBtn" class="sq" aria-label="Filtri" data-ic="filter"></button></div>
   <div id="fch" class="chips" style="display:none"></div>
@@ -184,6 +188,7 @@ canvas{width:100%;height:auto;background:#fff;border:1px solid var(--bd);border-
 <div id="bk"></div>
 <div id="list"></div>
 <button class="fab p" id="add" aria-label="Aggiungi" data-ic="plus"></button>
+<div id="upd" hidden><span>È pronta una versione nuova</span><button id="updBtn" class="p">Aggiorna</button></div>
 <div id="toast"></div>
 <div class="gbar" id="gbar"></div>
 <input type="file" id="fx" accept=".xlsx,.xls,.csv" hidden><input type="file" id="fs" accept=".json,application/json" hidden><input type="file" id="fj" accept=".json,application/json" hidden>
@@ -243,7 +248,6 @@ canvas{width:100%;height:auto;background:#fff;border:1px solid var(--bd);border-
 
 <div class="mod cl" id="mMap"><div class="sheet">
   <h2>Mappa dei pazienti</h2><div class="sm" id="mapInfo"></div>
-  <div class="hint" id="mapHint" style="display:none"><span>I pazienti hanno tutti lo stesso CAP: i pin si sovrappongono e non bastano a scegliere il giro.</span><button id="mapUseV">Usa le vie</button></div>
   <div id="mBody">
     <div id="map"></div>
     <div id="mSide">
@@ -252,20 +256,7 @@ canvas{width:100%;height:auto;background:#fff;border:1px solid var(--bd);border-
     </div>
   </div>
   <div class="btns"><button id="mapGiro" class="p"></button></div>
-  <button id="mapPriv" class="lnk">Privacy della mappa</button>
-</div></div>
-
-<div class="mod cl" id="mMapPriv"><div class="sheet">
-  <h2>Mappa e privacy</h2>
-  <p class="sm" style="font-size:14px">Per mettere i pazienti sulla mappa l’app chiede a OpenStreetMap la posizione di un indirizzo. <b>Non invia mai nomi, telefoni o altri dati.</b> Scegli quanto indirizzo condividere:</p>
-  <p class="sm" id="pvHint" style="display:none;font-size:14px"><b>Nota:</b> i tuoi pazienti hanno quasi tutti lo stesso CAP. Con «Solo CAP e città» i pin si sovrapporrebbero e non servirebbero a scegliere il giro: per questo è preselezionata «Via, senza civico».</p>
-  <div class="ml" id="pvL">
-    <button class="pv" data-l="c"><b>Solo CAP e città</b><span class="sm">Massima privacy: i pin indicano la zona, non la casa. Inutile se i pazienti hanno tutti lo stesso CAP.</span></button>
-    <button class="pv" data-l="v"><b>Via, senza civico</b><span class="sm">Pin precisi alla via, ottimi se i pazienti hanno lo stesso CAP. Il servizio riceve nome della via, CAP e città, mai il civico.</span></button>
-    <button class="pv" data-l="f"><b>Indirizzo completo</b><span class="sm">Pin precisi al civico. Il servizio riceve l’indirizzo completo.</span></button>
-  </div>
-  <p class="sm">Le tessere della mappa vengono scaricate da OpenStreetMap, che vede il tuo indirizzo IP e l’area che guardi. La tua posizione (se la usi) resta sul dispositivo; le posizioni trovate si salvano sul dispositivo.</p>
-  <div class="btns"><button id="pvOk" class="p">Mostra la mappa</button></div>
+  <p class="sm" style="text-align:center;margin:6px 0 0">Alla mappa vanno solo via, CAP e città: mai nomi, civici o altri dati.</p>
 </div></div>
 
 <div class="mod cl" id="mFilt"><div class="sheet">
@@ -322,6 +313,7 @@ canvas{width:100%;height:auto;background:#fff;border:1px solid var(--bd);border-
 
 <script>
 const $=s=>document.querySelector(s);
+const VER="4";   /* versione mostrata nel menu del profilo: alzarla a ogni rilascio (e anche V in sw.js) */
 const IP={
 rod:'<path d="M12 3.5v17.5"/><path d="M12 8c-4.5 0-4.5 3.5 0 3.5s4.5 3.5 0 3.5-4.5 3.5 0 3.5"/><path d="M12 5.5c2.5 0 3.7-1.2 4.5-3"/>',
 users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.4c2.2.7 3.5 2.6 3.5 5.6"/>',
@@ -349,6 +341,7 @@ x:'<path d="M6 6l12 12M18 6L6 18"/>',
 filter:'<path d="M4 5h16l-6 8v6l-4-2v-4z"/>',
 sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
 save:'<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>',
+refresh:'<path d="M20 11a8 8 0 0 0-14-4M4 4v4h4M4 13a8 8 0 0 0 14 4M20 20v-4h-4"/>',
 moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
 map:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
 locate:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
@@ -806,79 +799,83 @@ $("#fs").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)re
       await save();show("#mSw",false);render();toast(n+" nuovi pazienti"+(dup?", "+dup+" già presenti":"")+(nv?", "+nv+" visite":""))}})}
   catch(err){toast("File non valido")}};
 
-/* mappa dei pazienti: Leaflet + OpenStreetMap solo come sfondo visivo. Al servizio vanno SOLO indirizzi parziali o completi (a scelta, di base CAP e città), mai nomi o altri dati.
-   Pin numerati; dettagli e selezione stanno nel pannello dell'app (la selezione è la stessa del giro: xs). Posizioni trovate in S.geoc[domanda]={lat,lng}|0 */
+/* mappa dei pazienti: Leaflet + OpenStreetMap solo come sfondo visivo. UNA sola modalità (decisa dall'utente): a Nominatim vanno SOLO via (senza civico), CAP e città, mai nomi o altri dati.
+   Pin numerati; dettagli e selezione stanno nel pannello dell'app (la selezione è la stessa del giro: xs). Posizioni trovate in S.geoc[chiave]={lat,lng}|0 */
 let _l,LMAP=null,LGRP=null,LME=null,PINS=[],MI=[],mapRun=0,MYPOS=null,MS={};
 const needL=()=>window.L?Promise.resolve():(_l=_l||new Promise((res,rej)=>{const c=document.createElement("link");c.rel="stylesheet";c.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";document.head.appendChild(c);lib("https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js").then(res,rej)}));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const km=(a,b)=>{const t=x=>x*Math.PI/180,dl=t(b[0]-a[0]),dn=t(b[1]-a[1]),h=Math.sin(dl/2)**2+Math.cos(t(a[0]))*Math.cos(t(b[0]))*Math.sin(dn/2)**2;return 12742*Math.asin(Math.sqrt(h))};
 const kmTxt=d=>d.toFixed(1).replace(".",",")+" km";
-const PVL={c:"Solo CAP e città",v:"Via, senza civico",f:"Indirizzo completo"};
-const mapLevel=()=>{try{const l=localStorage.getItem("dx-map");return PVL[l]?l:null}catch(e){return null}};
-let PVSEL="c";
-function pvUi(){document.querySelectorAll("#pvL .pv").forEach(b=>b.classList.toggle("on",b.dataset.l===PVSEL))}
-document.querySelectorAll("#pvL .pv").forEach(b=>b.onclick=()=>{PVSEL=b.dataset.l;pvUi()});
-const sameCap=()=>{const m=P();return m.length>=3&&new Set(m.map(p=>p.cap||"")).size<=2};
-function openPriv(){PVSEL=mapLevel()||(sameCap()?"v":"c");pvUi();$("#pvHint").style.display=sameCap()?"":"none";show("#mMapPriv")}
-$("#pvOk").onclick=()=>{try{localStorage.setItem("dx-map",PVSEL)}catch(e){}show("#mMapPriv",false);openMap()};
-$("#mapPriv").onclick=()=>{show("#mMap",false);openPriv()};
-function geoQ(p,lv){const city=[p.cap,p.citta].filter(Boolean).join(" ");if(!city)return "";
-  if(lv==="v"&&p.indirizzo)return p.indirizzo+", "+city+", Italia";
-  if(lv==="f"&&addr(p))return addr(p)+", Italia";
-  return city+", Italia"}
+const mapAllowed=()=>{try{return localStorage.getItem("dx-map2")==="1"}catch(e){return false}};
+/* via pulita: spazi, abbreviazioni (P.zza, C.so, V.le…), civico scritto in fondo alla via tolto, iniziali maiuscole */
+function normStreet(s){s=String(s||"").replace(/\s+/g," ").trim().replace(/[,;.\s]+$/,"");
+  if(!/(statale|provinciale|regionale|\bss\b|\bsp\b|\bsr\b|\bkm\b)\s*\.?\s*\d+\s*$/i.test(s))s=s.replace(/[,\s]+(?:n\.?|nr\.?|civ\.?|civico)?\s*\d+\s*(?:[\/\-]\s*\w+|[a-zA-Z])?\s*$/i,"");
+  s=s.replace(/^v\.?le\.?\s+/i,"Viale ").replace(/^v\.\s*/i,"Via ").replace(/^c\.?so\.?\s+/i,"Corso ").replace(/^p\.?(?:zza|za)\.?\s+/i,"Piazza ").replace(/^p\.?le\.?\s+/i,"Piazzale ").replace(/^l\.?go\.?\s+/i,"Largo ").replace(/^str\.?\s+/i,"Strada ").replace(/^vic\.?\s+/i,"Vico ").replace(/^c\.?da\.?\s+/i,"Contrada ");
+  return s.toLowerCase().replace(/(^|[\s'’-])(\p{L})/gu,(m,a,b)=>a+b.toUpperCase())}
+/* se a un paziente manca la città, si usa quella più frequente tra i tuoi pazienti (altrimenti il pin finirebbe in un'altra regione) */
+function defCity(){const c={};P().forEach(p=>{const ct=(p.citta||"").trim();if(!ct)return;const k=ct.toLowerCase(),o=c[k]=c[k]||{n:0,city:ct,caps:{}};o.n++;const cp=(p.cap||"").trim();if(cp)o.caps[cp]=(o.caps[cp]||0)+1});
+  const t=Object.values(c).sort((a,b)=>b.n-a.n)[0];if(!t)return{};const cp=Object.entries(t.caps).sort((a,b)=>b[1]-a[1])[0];return{citta:t.city,cap:cp?cp[0]:""}}
+function geoQ(p,d){const st=normStreet(p.indirizzo),citta=(p.citta||"").trim()||d.citta||"",cap=(p.cap||"").trim()||((!p.citta||p.citta.trim().toLowerCase()===(d.citta||"").toLowerCase())?d.cap||"":"");
+  if(!st||!citta)return null;const loc=[cap,citta].filter(Boolean).join(" ");
+  return{key:(st+", "+loc).toLowerCase(),q:st+", "+loc+", Italia",alt:cap?st+", "+citta+", Italia":null}}
 async function openMap(){
-  if(!mapLevel()){openPriv();return}
+  if(!mapAllowed()){
+    if(!await ask("Mappa e privacy","Per mettere i pazienti sulla mappa l’app chiede a OpenStreetMap la posizione di ogni via: invia solo il nome della via, il CAP e la città, mai il civico, i nomi o altri dati. Le tessere della mappa vengono scaricate da OpenStreetMap, che vede il tuo indirizzo IP e l’area che guardi. Le posizioni trovate restano salvate sul dispositivo.",{ok:"Mostra la mappa"}))return;
+    try{localStorage.setItem("dx-map2","1")}catch(e){}}
   show("#mMap");$("#mapInfo").textContent="Carico la mappa";
   try{await needL()}catch(e){_l=null;show("#mMap",false);toast("Mappa non disponibile: serve la connessione a internet");return}
   if(!LMAP){LMAP=L.map("map").setView([42.5,12.5],5);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(LMAP);LGRP=L.layerGroup().addTo(LMAP)}
   setTimeout(()=>LMAP.invalidateSize(),80);
   mapDraw()}
 const selN=()=>MI.filter(x=>!xs.has(x.p.id)).length;
-function infoUpd(){const lv=mapLevel()||"c";
-  $("#mapInfo").textContent=MI.length+(MI.length===1?" paziente":" pazienti")+" · "+selN()+" selezionati · "+PVL[lv]+(MS.noQ?" · "+MS.noQ+" senza CAP o città":"")+(MS.nf?" · "+MS.nf+" non trovati":"")+(MS.stop?" · ricerca interrotta":"");
-  $("#mapGiro").innerHTML=ic("route")+"Avvia giro ("+selN()+")";
-  $("#mapHint").style.display=(lv==="c"&&MS.same)?"flex":"none"}
+function infoUpd(){
+  $("#mapInfo").textContent=MI.length+(MI.length===1?" paziente":" pazienti")+" · "+selN()+" selezionati"+(MS.noQ?" · "+MS.noQ+" senza via o città":"")+(MS.nf?" · "+MS.nf+" via non trovata":"")+(MS.far?" · "+MS.far+" posizione dubbia":"")+(MS.stop?" · ricerca interrotta":"");
+  $("#mapGiro").innerHTML=ic("route")+"Avvia giro ("+selN()+")"}
 function paint(){PINS.forEach(x=>{const el=x.m.getElement();if(!el)return;el.classList.toggle("on",!xs.has(x.p.id));el.classList.toggle("vd",!!visd(x.p.id,month))});
   document.querySelectorAll("#mList .mi").forEach(r=>{const on=!xs.has(r.dataset.id),k=r.querySelector(".ck");k.classList.toggle("on",on);k.innerHTML=on?ic("check"):""});infoUpd()}
 function togSel(id,scroll){xs.has(id)?xs.delete(id):xs.add(id);paint();if(scroll){const r=document.querySelector('#mList .mi[data-id="'+id+'"]');if(r)r.scrollIntoView({block:"nearest",behavior:"smooth"})}}
-function listPanel(have,rest){const lv=mapLevel()||"c";
-  const row=(x,n)=>`<div class="mi" data-id="${x.p.id}"><button class="ck" data-s="${x.p.id}" aria-label="Seleziona"></button><div class="mt" data-f="${x.p.id}">${n?`<span class="num">${n}</span>`:""}<span class="mtx"><b>${esc(x.p.cognome)} ${esc(x.p.nome)}</b><span class="sm">${esc(addr(x.p)||"Indirizzo mancante")}${x.p.zona?" · "+esc(x.p.zona):""}${x.d!=null?" · "+(lv==="f"?"":"circa ")+kmTxt(x.d):""}</span></span></div></div>`;
+function listPanel(have,rest){
+  const why=x=>x.far?" · posizione dubbia, lontana dagli altri":!x.g?" · manca la via o la città":" · via non trovata";
+  const row=(x,n)=>`<div class="mi" data-id="${x.p.id}"><button class="ck" data-s="${x.p.id}" aria-label="Seleziona"></button><div class="mt" data-f="${x.p.id}">${n?`<span class="num">${n}</span>`:""}<span class="mtx"><b>${esc(x.p.cognome)} ${esc(x.p.nome)}</b><span class="sm">${esc(addr(x.p)||"Indirizzo mancante")}${x.p.zona?" · "+esc(x.p.zona):""}${x.d!=null?" · circa "+kmTxt(x.d):""}${n?"":esc(why(x))}</span></span></div></div>`;
   $("#mList").innerHTML=have.map((x,i)=>row(x,i+1)).join("")+(rest.length?`<div class="sec">Senza posizione sulla mappa (${rest.length})</div>`+rest.map(x=>row(x,0)).join(""):"")}
-function renderMap(items,fit){const lv=mapLevel()||"c",g=S.geoc||{};LGRP.clearLayers();PINS=[];
-  const have=items.filter(x=>x.q&&g[x.q]),rest=items.filter(x=>!(x.q&&g[x.q]));
-  have.forEach(x=>{x.d=MYPOS?km(MYPOS,[g[x.q].lat,g[x.q].lng]):null});rest.forEach(x=>x.d=null);
+function renderMap(items,fit){const g=S.geoc||{};LGRP.clearLayers();PINS=[];
+  const pos=x=>x.g&&g[x.g.key];let have=items.filter(pos),rest=items.filter(x=>!pos(x));
+  /* una via sbagliata (stesso nome in un'altra regione) finirebbe lontanissimo: se un pin è a più di 60 km dalla maggior parte degli altri si esclude */
+  MS.far=0;items.forEach(x=>x.far=false);
+  if(have.length>=3){const med=a=>{const v=a.slice().sort((p,q)=>p-q);return v[Math.floor(v.length/2)]},m=[med(have.map(x=>pos(x).lat)),med(have.map(x=>pos(x).lng))];
+    const far=have.filter(x=>km(m,[pos(x).lat,pos(x).lng])>60);far.forEach(x=>x.far=true);MS.far=far.length;have=have.filter(x=>!x.far);rest=items.filter(x=>!have.includes(x))}
+  have.forEach(x=>{x.d=MYPOS?km(MYPOS,[pos(x).lat,pos(x).lng]):null});rest.forEach(x=>x.d=null);
   have.sort((a,b)=>MYPOS?a.d-b.d:streetCmp(a.p,b.p));
-  const grp={};have.forEach(x=>{const c=g[x.q];(grp[c.lat+","+c.lng]=grp[c.lat+","+c.lng]||[]).push(x)});
-  const R={c:0.0009,v:0.0003,f:0.00012}[lv];
-  Object.values(grp).forEach(a=>a.forEach((x,i)=>{const c=g[x.q];let la=c.lat,ln=c.lng;if(a.length>1){const r=R*Math.sqrt(a.length),t=2*Math.PI*i/a.length;la+=r*Math.sin(t);ln+=r*Math.cos(t)/Math.cos(c.lat*Math.PI/180)}x.ll=[la,ln]}));
+  const grp={};have.forEach(x=>{const c=pos(x);(grp[c.lat+","+c.lng]=grp[c.lat+","+c.lng]||[]).push(x)});
+  Object.values(grp).forEach(a=>a.forEach((x,i)=>{const c=pos(x);let la=c.lat,ln=c.lng;if(a.length>1){const r=0.0003*Math.sqrt(a.length),t=2*Math.PI*i/a.length;la+=r*Math.sin(t);ln+=r*Math.cos(t)/Math.cos(c.lat*Math.PI/180)}x.ll=[la,ln]}));
   have.forEach((x,i)=>{x.n=i+1;x.m=L.marker(x.ll,{icon:L.divIcon({className:"mk",html:"<b>"+x.n+"</b>",iconSize:[30,30],iconAnchor:[15,15]}),keyboard:false}).addTo(LGRP);x.m.on("click",()=>togSel(x.p.id,true));PINS.push(x)});
-  MS.same=items.length>=3&&new Set(items.map(x=>x.q).filter(Boolean)).size<=2;MS.noQ=items.filter(x=>!x.q).length;MS.nf=items.filter(x=>x.q&&g[x.q]===0).length;
+  MS.noQ=items.filter(x=>!x.g).length;MS.nf=items.filter(x=>x.g&&g[x.g.key]===0).length;
   listPanel(have,rest);paint();
-  if(fit&&PINS.length){const b=L.latLngBounds(PINS.map(x=>x.ll));if(MYPOS)b.extend(MYPOS);LMAP.fitBounds(b,{padding:[30,30],maxZoom:lv==="c"?13:16})}}
-async function mapDraw(){const run=++mapRun,lv=mapLevel()||"c";S.geoc=S.geoc||{};MS={};
-  const items=results().map(p=>({p,q:geoQ(p,lv)}));MI=items;renderMap(items,true);
-  const todo=[...new Set(items.filter(x=>x.q&&!(x.q in S.geoc)).map(x=>x.q))].sort(()=>Math.random()-.5);
+  if(fit&&PINS.length){const b=L.latLngBounds(PINS.map(x=>x.ll));if(MYPOS)b.extend(MYPOS);LMAP.fitBounds(b,{padding:[30,30],maxZoom:16})}}
+async function mapDraw(){const run=++mapRun,d=defCity();S.geoc=S.geoc||{};MS={};
+  Object.keys(S.geoc).forEach(k=>{if(/, italia$/i.test(k))delete S.geoc[k]});   /* chiavi del vecchio formato (potevano contenere posizioni sbagliate) */
+  const items=results().map(p=>({p,g:geoQ(p,d)}));MI=items;renderMap(items,true);
+  const seen=new Map();items.forEach(x=>{if(x.g&&!(x.g.key in S.geoc)&&!seen.has(x.g.key))seen.set(x.g.key,x.g)});
+  const todo=[...seen.values()].sort(()=>Math.random()-.5);
+  const ask1=async q=>{const r=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=it&q="+encodeURIComponent(q));if(!r.ok)throw 0;const j=await r.json();return j[0]?{lat:+j[0].lat,lng:+j[0].lon}:0};
   for(let i=0;i<todo.length;i++){
     if(run!==mapRun||!$("#mMap").classList.contains("show"))return;
     $("#mapInfo").textContent="Cerco le posizioni: "+(i+1)+" di "+todo.length;
-    const q=todo[i];
-    try{const r=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=it&q="+encodeURIComponent(q));
-      if(!r.ok)throw 0;const j=await r.json();S.geoc[q]=j[0]?{lat:+j[0].lat,lng:+j[0].lon}:0}
+    const g=todo[i];
+    try{let c=await ask1(g.q);if(!c&&g.alt){await sleep(1100);c=await ask1(g.alt)}S.geoc[g.key]=c}   /* se col CAP non c'è risultato si riprova senza CAP */
     catch(e){toast("Servizio di mappe non raggiungibile: riprova più tardi");MS.stop=true;break}
     renderMap(items,false);
     if(i<todo.length-1)await sleep(1100)}
   await save();if(run!==mapRun)return;renderMap(items,true)}
 $("#mList").onclick=e=>{const s=e.target.closest("[data-s]");if(s){togSel(s.dataset.s,false);return}
   const f=e.target.closest("[data-f]");if(!f)return;const x=PINS.find(y=>y.p.id===f.dataset.f);if(!x)return;
-  LMAP.setView(x.ll,Math.max(LMAP.getZoom(),(mapLevel()==="c")?13:16));
+  LMAP.setView(x.ll,Math.max(LMAP.getZoom(),16));
   const el=x.m.getElement(),row=f.closest(".mi");if(el)el.classList.add("hl");row.classList.add("hl");setTimeout(()=>{if(el)el.classList.remove("hl");row.classList.remove("hl")},1600)};
 $("#mAll").onclick=()=>{xs.clear();paint()};
 $("#mNone").onclick=()=>{MI.forEach(x=>xs.add(x.p.id));paint()};
 $("#mVisb").onclick=()=>{const b=LMAP.getBounds(),ins=new Set(PINS.filter(x=>b.contains(x.ll)).map(x=>x.p.id));if(!ins.size){toast("Nessun paziente nella zona visibile");return}
   xs=new Set(MI.filter(x=>!ins.has(x.p.id)).map(x=>x.p.id));paint()};
 $("#mapBtn").onclick=openMap;
-$("#mapUseV").onclick=async()=>{if(!await ask("Usare le vie","Per distinguere i pazienti l’app invierà a OpenStreetMap il nome della via, il CAP e la città (mai il civico, i nomi o altri dati). Continuare?",{ok:"Continua"}))return;
-  try{localStorage.setItem("dx-map","v")}catch(e){}mapDraw()};
 $("#mapLoc").onclick=()=>{if(!navigator.geolocation||!LMAP){toast("Posizione non disponibile");return}
   navigator.geolocation.getCurrentPosition(pos=>{MYPOS=[pos.coords.latitude,pos.coords.longitude];
     if(LME)LME.remove();LME=L.circleMarker(MYPOS,{radius:8,color:"#fff",weight:3,fillColor:"#1a73e8",fillOpacity:1}).addTo(LMAP);
@@ -921,7 +918,18 @@ function mergeData(o){
   const vs=new Set(S.visits.map(v=>v.id));(o.visits||[]).forEach(v=>{if(!vs.has(v.id)){S.visits.push(v);b++}});return[a,b]}
 
 load().then(()=>{dirInit();gate()});
-if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0)navigator.serviceWorker.register("sw.js").catch(()=>{});
+$("#ver").textContent="v"+VER;
+/* aggiornamento dell'app: controlla quando l'app torna in primo piano (su iPhone resta in memoria) e avvisa quando c'è una versione nuova */
+const reloadFresh=()=>location.replace(location.pathname+"?v="+Date.now());
+$("#updBtn").onclick=reloadFresh;
+$("#bUpd").onclick=async()=>{show("#mUser",false);toast("Aggiornamento in corso");
+  try{if("serviceWorker" in navigator){const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}
+    if(window.caches){const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}}catch(e){}
+  setTimeout(reloadFresh,300)};
+if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0){
+  const had=!!navigator.serviceWorker.controller;
+  navigator.serviceWorker.register("sw.js").then(reg=>{reg.update().catch(()=>{});document.addEventListener("visibilitychange",()=>{if(!document.hidden)reg.update().catch(()=>{})})}).catch(()=>{});
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(had)$("#upd").hidden=false})}
 </script>
 </body>
 </html>
