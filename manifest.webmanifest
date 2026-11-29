@@ -1,0 +1,16 @@
+{
+  "name": "Deuxttò",
+  "short_name": "Deuxttò",
+  "description": "Visite mensili ai pazienti, giro e report. Dati solo sul tuo dispositivo.",
+  "lang": "it",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2f5f8f",
+  "theme_color": "#2f5f8f",
+  "icons": [
+    { "src": "icon-512.png", "sizes": "192x192 512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deuxttò</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-512.png">
+<link rel="apple-touch-icon" href="icon-512.png">
+<meta name="theme-color" id="tcol" content="#3b4349">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Deuxttò">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<style>
+/* temi: grigio (accesso), blu (maschio), rosa (femmina); chiaro/scuro automatico o scelto con il bottoncino */
+:root{--bg:#f3f3f1;--card:#fff;--tx:#222629;--mut:#6c7176;--ac:#3b4349;--acx:#fff;--bd:#deded9;--dg:#a8432f;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-sex="m"]{--bg:#f1f4f7;--tx:#1f2a33;--mut:#62707c;--ac:#2f5f8f;--bd:#d8e0e7}
+:root[data-sex="f"]{--bg:#fbf3f6;--tx:#2d2328;--mut:#7d6872;--ac:#b23a70;--bd:#ecd8e1}
+@media (prefers-color-scheme:dark){
+:root:not([data-theme="light"]){--bg:#161718;--card:#202224;--tx:#ececea;--mut:#9a9d9f;--ac:#d2d5d6;--acx:#161718;--bd:#323537;--dg:#e58a77;color-scheme:dark}
+:root[data-sex="m"]:not([data-theme="light"]){--bg:#14181c;--card:#1d2329;--tx:#e8edf1;--mut:#94a1ad;--ac:#8fb8e0;--acx:#0f1a24;--bd:#2c353e}
+:root[data-sex="f"]:not([data-theme="light"]){--bg:#1b1317;--card:#251b20;--tx:#f2e9ed;--mut:#aa939d;--ac:#f0a3c3;--acx:#2a0f1c;--bd:#3b2b33}}
+:root[data-theme="dark"]{--bg:#161718;--card:#202224;--tx:#ececea;--mut:#9a9d9f;--ac:#d2d5d6;--acx:#161718;--bd:#323537;--dg:#e58a77;color-scheme:dark}
+:root[data-sex="m"][data-theme="dark"]{--bg:#14181c;--card:#1d2329;--tx:#e8edf1;--mut:#94a1ad;--ac:#8fb8e0;--acx:#0f1a24;--bd:#2c353e}
+:root[data-sex="f"][data-theme="dark"]{--bg:#1b1317;--card:#251b20;--tx:#f2e9ed;--mut:#aa939d;--ac:#f0a3c3;--acx:#2a0f1c;--bd:#3b2b33}
+
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0 auto;background:var(--bg);color:var(--tx);font:16px/1.4 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;max-width:640px;padding:0 12px 96px}
+body.g{padding-bottom:210px}
+h1{font-size:20px;margin:0}
+.row{display:flex;gap:8px;align-items:center}
+.sm{color:var(--mut);font-size:13px}
+button{font:inherit;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:10px;padding:9px 12px;min-height:44px;touch-action:manipulation;cursor:pointer}
+button.p{background:var(--ac);color:var(--acx);border-color:var(--ac);font-weight:600}
+button.d{color:var(--dg)}
+button:disabled{opacity:.5}
+input,select{font:inherit;width:100%;padding:10px;border-radius:10px;border:1px solid var(--bd);background:var(--card);color:var(--tx);min-height:44px}
+label{display:block;font-size:13px;color:var(--mut);margin:8px 0 3px}
+.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+[data-ic]{display:inline-flex;align-items:center;justify-content:center}
+button[data-ic]{display:grid;place-items:center}
+
+/* intestazione */
+header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);padding:10px 0 8px;z-index:5}
+.bar{display:flex;align-items:center;gap:6px;background:var(--card);border:1px solid var(--bd);border-radius:26px;box-shadow:0 1px 3px rgba(0,0,0,.18);padding:4px}
+.bar h1{flex:none;display:flex}
+.bar button{border:0;box-shadow:none}.bar button:active{filter:brightness(.94)}
+.home{display:inline-flex;align-items:center;gap:4px;font-size:18px;font-weight:700;padding:0 8px 0 8px;white-space:nowrap;background:none;border-radius:22px}
+.home .hi .i{width:24px;height:24px}
+.usr{flex:1;min-width:0;display:flex;align-items:center;gap:4px;padding:0 8px 0 12px;border-radius:22px;font-size:13.5px;background:var(--bd);background:color-mix(in srgb,var(--bd) 60%,var(--card))}
+.usr[hidden]{display:none}.usr .i{width:18px;height:18px}
+#uNm{flex:1;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sq{width:48px;flex:none;padding:0}
+#fch{margin:8px 0 0}
+#fch .chip{flex:none;display:flex;align-items:center;gap:6px;padding:0 12px}#fch .chip .i{width:16px;height:16px}
+
+/* menu del profilo */
+.pop{position:absolute;right:0;top:62px;min-width:270px;max-width:94vw;max-height:75vh;overflow:auto;background:var(--card);border:1px solid var(--bd);border-radius:14px;box-shadow:0 8px 24px rgba(0,0,0,.25);display:none;z-index:15}
+.pop.show{display:block}
+.pop .ph{padding:10px 8px 10px 14px;border-bottom:1px solid var(--bd)}.pop .ph b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pop button{display:flex;align-items:center;gap:12px;width:100%;border:0;border-radius:0;background:none;text-align:left;min-height:48px;padding:0 14px}
+.pop button:active{background:var(--bd)}.pop button[hidden]{display:none}.pop hr{border:0;border-top:1px solid var(--bd);margin:0}
+
+/* strumenti sopra l'elenco */
+.mon{margin:10px 0 8px}.mon b{flex:1;text-align:center;text-transform:capitalize}
+.mon button{min-width:44px;padding:0}
+.chips{display:flex;gap:6px;margin:8px 0}
+.chip{flex:1;text-align:center;padding:7px;font-size:14px;min-height:44px}
+.chip.on{background:var(--ac);color:var(--acx);border-color:var(--ac)}
+.chips.big .chip{display:flex;align-items:center;justify-content:center;gap:8px;font-size:16px}
+.chips.wrap{flex-wrap:wrap}.chips.wrap .chip{flex:none;padding:0 14px}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block;flex:none}
+.grow{margin:4px 0 8px}.grow button{display:flex;align-items:center;justify-content:center;gap:8px}
+.gbtn{flex:1}#mapBtn{flex:none;padding:0 16px}
+.sheet .x{z-index:1100}
+html,body{overflow-x:hidden}body{overscroll-behavior-y:contain;-webkit-tap-highlight-color:transparent}body.mo{overflow:hidden}
+.mod{bottom:var(--kb,0px)}
+.sheet{max-height:92%;max-height:92dvh}
+.kv{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--bd)}.kv span{color:var(--mut)}.kv b{text-align:right}
+.hrow{display:flex;flex-direction:column;align-items:flex-start;width:100%;text-align:left;gap:2px;margin:6px 0}
+.nt{color:var(--tx);font-weight:600}
+.pa{display:flex;gap:8px;align-items:center}.pa input{text-align:center}
+#mProf,#mUsr{z-index:26}#mAsk{z-index:40}
+#mMap .sheet{height:92%;display:flex;flex-direction:column;max-width:960px}
+#mBody{flex:1;min-height:0;display:flex;flex-direction:column;gap:8px;margin:8px 0}
+#map{flex:0 0 40%;min-height:190px;border-radius:12px;overflow:hidden;border:1px solid var(--bd);isolation:isolate}
+#mSide{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}
+#mTools{margin-bottom:6px}#mTools button{flex:1;padding:0 8px}#mTools button[data-ic]{flex:none;min-width:44px}
+@media (min-width:760px){#mBody{flex-direction:row}#map{flex:1}#mSide{flex:0 0 330px}}
+.mi{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:6px 10px 6px 6px;margin:6px 0}
+.mi.hl{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.mi .ck,.mi .ck.on{margin:0}
+.mt{flex:1;min-width:0;display:flex;gap:10px;align-items:center;cursor:pointer;min-height:44px}
+.mt .mtx{min-width:0}.mt b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mt .sm{display:block}
+.num{flex:none;width:26px;height:26px;border-radius:50%;background:var(--bd);color:var(--tx);display:grid;place-items:center;font:700 12px system-ui}
+.mk b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--card);color:var(--tx);border:2px solid var(--mut);font:700 12px system-ui,sans-serif;box-shadow:0 1px 3px rgba(0,0,0,.35)}
+.mk.on b{background:var(--ac);color:var(--acx);border-color:#fff;box-shadow:0 0 0 2px var(--ac)}
+.mk.vd b{opacity:.55}.mk.hl b{transform:scale(1.35)}
+.lnk{background:none;border:0;color:var(--mut);text-decoration:underline;min-height:36px;margin-top:2px;align-self:center}
+.pv{flex-direction:column;align-items:flex-start;gap:2px}.pv.on{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.hint{display:flex;gap:8px;align-items:center;background:var(--card);border:1px solid var(--bd);border-radius:10px;padding:8px 10px;margin-top:6px;font-size:13px}.hint button{flex:none;min-height:36px;padding:0 12px}
+.bkb{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;text-align:left;background:var(--card);border:1px solid var(--dg);color:var(--dg);font-weight:600;margin:8px 0;padding:11px}.bkb .i{width:20px}
+.empty{text-align:center;color:var(--mut);padding:30px 10px}
+
+/* pazienti */
+.pt{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:12px;margin:8px 0;display:flex;gap:10px;align-items:flex-start}
+.pt.sel{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.pt>button[data-e]{min-width:44px;padding:0;display:grid;place-items:center}
+.ck,.ck.on{width:44px;height:44px;flex:none;border:0;background:none;border-radius:0;padding:0;position:relative;margin:-6px -4px -6px -6px;display:grid;place-items:center}
+.ck::before{content:"";position:absolute;inset:10px;border-radius:50%;border:2px solid var(--mut);background:var(--card)}
+.ck.on::before{background:var(--ac);border-color:var(--ac)}
+.ck .i{position:relative;width:16px;height:16px;color:var(--acx);stroke-width:2.6}
+.inf{flex:1;min-width:0}.inf b,.inf .sm{display:block}
+.ad{display:block;overflow-wrap:anywhere;font-size:15px;color:var(--mut)}
+.acts{display:flex;gap:8px;margin-top:10px}
+.act{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;text-decoration:none;color:var(--acx);background:var(--ac);border-radius:10px;padding:10px 6px;font-weight:600;font-size:15px;min-height:44px}
+.act .i{width:18px;height:18px}.act.off{background:var(--bd);color:var(--mut);pointer-events:none}
+.act.alt{background:var(--card);color:var(--tx);border:1px solid var(--bd)}
+.fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:56px;height:56px;border-radius:50%;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.3);display:grid;place-items:center;z-index:4}
+.fab .i{width:28px;height:28px;stroke-width:2.4}
+.gbar{position:fixed;left:50%;transform:translateX(-50%);width:100%;max-width:640px;bottom:0;background:var(--card);border-top:1px solid var(--bd);padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));z-index:6;display:none}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:90px;background:var(--tx);color:var(--bg);padding:9px 14px;border-radius:20px;font-size:14px;display:none;z-index:30;gap:12px;align-items:center;max-width:92vw}
+body.g #toast{bottom:210px}
+#toast button{background:none;border:0;color:inherit;text-decoration:underline;font-weight:700;min-height:32px;padding:0 6px}
+
+/* finestre */
+.mod{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:flex-end;justify-content:center;z-index:20}
+.mod.show{display:flex}
+.sheet{position:relative;background:var(--bg);width:100%;max-width:640px;max-height:92%;overflow:auto;overscroll-behavior:contain;border-radius:16px 16px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom,0px))}
+.sheet h2{margin:0 0 10px;font-size:18px;padding-right:44px}
+.sheet .x{position:absolute;top:8px;right:8px;width:44px;padding:0;border:0;background:none;color:var(--mut);display:grid;place-items:center}
+.btns{display:flex;gap:8px;margin-top:12px}.btns>*{flex:1}
+.btns button{display:flex;align-items:center;justify-content:center;gap:8px}
+.ml{display:flex;flex-direction:column;gap:8px;margin-top:0}
+.ml button{display:flex;align-items:center;gap:12px;min-height:54px;text-align:left;padding:12px 14px}
+.sec{font-size:12px;color:var(--mut);text-transform:uppercase;letter-spacing:.04em;margin:14px 0 4px}
+.opt{display:flex;gap:12px;align-items:center;padding:10px 12px;background:var(--card);border:1px solid var(--bd);border-radius:12px;margin:6px 0;font-size:16px;color:var(--tx)}
+.opt input{width:24px;height:24px;min-height:0;flex:none;padding:0}
+.opt .row{flex:none}.opt button{min-width:44px;padding:0;display:grid;place-items:center}
+canvas{width:100%;height:auto;background:#fff;border:1px solid var(--bd);border-radius:10px;touch-action:none;display:block}
+.av{width:34px;height:34px;border-radius:50%;background:var(--ac);color:var(--acx);display:grid;place-items:center;flex:none}
+#mLog .av .i{width:44px;height:44px;stroke-width:1.8}
+#mLog .btns[style] button{display:flex;align-items:center;justify-content:center;gap:12px}
+#mLog .btns[style] button.two{flex-direction:column;gap:2px;padding:10px 14px;text-align:center}#mLog button.two b{font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <div class="bar" style="margin-bottom:8px">
+    <h1><button id="home" class="home" aria-label="Vai alla home"><span class="hi" data-ic="rod"></span><span id="hName">Deuxttò</span></button></h1>
+    <button id="userBtn" class="usr" hidden aria-label="Profilo" aria-haspopup="menu"><span id="uNm"></span><span data-ic="down"></span></button>
+  </div>
+  <div id="mUser" class="pop" role="menu">
+    <div class="ph"><b id="uN2"></b><div class="sm" id="uC"></div></div>
+    <button id="bName"><span data-ic="edit"></span>Modifica profilo</button>
+    <button id="bPw"><span data-ic="key"></span>Cambia password</button>
+    <button id="bBio" hidden><span data-ic="fingerprint"></span><span id="bioT">Attiva impronta / Face ID</span></button>
+    <hr>
+    <button id="bNow"><span data-ic="save"></span>Salva ora</button>
+    <button id="bData"><span data-ic="folder"></span>Dati e backup</button>
+    <hr>
+    <button id="bOut"><span data-ic="logout"></span>Esci</button>
+    <button id="bDel" class="d"><span data-ic="trash"></span>Elimina utente</button>
+  </div>
+  <div class="row"><input id="q" type="search" placeholder="Cerca paziente, indirizzo, zona, telefono"><button id="fBtn" class="sq" aria-label="Filtri" data-ic="filter"></button></div>
+  <div id="fch" class="chips" style="display:none"></div>
+</header>
+
+<div id="tools">
+  <div class="row mon"><button id="prev" aria-label="Mese precedente" data-ic="left"></button><b id="monLbl"></b><button id="next" aria-label="Mese successivo" data-ic="right"></button><button id="bPdf" aria-label="PDF del mese per dottore" data-ic="file"></button></div>
+  <div class="chips" id="st"><button class="chip on" data-f="todo">Da visitare</button><button class="chip" data-f="done">Visitati</button><button class="chip" data-f="all">Tutti</button></div>
+  <div class="row grow"><button id="gBtn" class="gbtn p"></button><button id="mapBtn" aria-label="Mappa dei pazienti"><span data-ic="map"></span>Mappa</button></div>
+</div>
+<div id="bk"></div>
+<div id="list"></div>
+<button class="fab p" id="add" aria-label="Aggiungi" data-ic="plus"></button>
+<div id="toast"></div>
+<div class="gbar" id="gbar"></div>
+<input type="file" id="fx" accept=".xlsx,.xls,.csv" hidden><input type="file" id="fs" accept=".json,application/json" hidden><input type="file" id="fj" accept=".json,application/json" hidden>
+
+<div class="mod" id="mPt"><div class="sheet">
+  <h2 id="ptTitle">Paziente</h2>
+  <label>Nome</label><input id="fN"><label>Cognome</label><input id="fC">
+  <label>Via / Piazza</label><input id="fA" autocomplete="address-line1">
+  <div class="row"><div style="flex:1"><label>Civico</label><input id="fV"></div><div style="flex:1"><label>CAP</label><input id="fP" inputmode="numeric" maxlength="5"></div></div>
+  <label>Città</label><input id="fY" autocomplete="address-level2">
+  <label>Zona / quartiere</label><input id="fZ" list="zl" autocomplete="off"><datalist id="zl"></datalist>
+  <label>Telefono</label><input id="fT" type="tel">
+  <label>Dottore di riferimento</label><select id="fD"></select>
+  <div id="ptHist"></div>
+  <div class="btns" id="ptCedeRow"><button id="ptCede"><span data-ic="swap"></span>Cedi paziente</button></div>
+  <div class="btns"><button id="ptDel" class="d">Elimina</button><button id="ptCancel">Annulla</button><button id="ptSave" class="p">Salva</button></div>
+</div></div>
+
+<div class="mod" id="mVf"><div class="sheet">
+  <h2 id="vfT">Visita</h2>
+  <label>Pressione arteriosa (mmHg)</label>
+  <div class="pa"><input id="vPs" inputmode="numeric" maxlength="3" placeholder="Massima" aria-label="Pressione massima" autocomplete="off" enterkeyhint="next"><b>/</b><input id="vPd" inputmode="numeric" maxlength="3" placeholder="Minima" aria-label="Pressione minima" autocomplete="off" enterkeyhint="next"></div>
+  <label>Saturazione (%)</label><input id="vSp" inputmode="numeric" maxlength="3" placeholder="Per esempio 97" autocomplete="off" enterkeyhint="done">
+  <label>Note</label><select id="vNt"></select>
+  <div class="btns"><button id="vfNo">Annulla</button><button id="vfOk" class="p">Avanti: firma</button></div>
+</div></div>
+
+<div class="mod" id="mSig"><div class="sheet">
+  <h2 id="sigTitle">Firma</h2>
+  <div class="sm" style="margin-bottom:8px">Firma con il dito qui sotto per registrare la visita.</div>
+  <canvas id="cv" width="640" height="260"></canvas>
+  <div class="btns"><button id="sigClear">Cancella</button><button id="sigCancel">Annulla</button><button id="sigOk" class="p">Conferma</button></div>
+</div></div>
+
+<div class="mod cl" id="mVis"><div class="sheet">
+  <h2 id="visTitle">Visita</h2><div id="visBody"></div>
+  <div class="btns"><button id="visEdit">Modifica valori</button><button id="visDel" class="d">Annulla visita</button></div>
+</div></div>
+
+<div class="mod cl" id="mPdf"><div class="sheet">
+  <h2 id="pdT">PDF del mese</h2>
+  <p class="sm" style="font-size:14px">Un PDF per ogni dottore di riferimento, con i pazienti del mese: ogni dottore riceve solo i suoi pazienti.</p>
+  <div id="pdList"></div>
+  <div class="btns" id="pdAllRow"><button id="pdAll" class="p">Crea tutti i PDF</button></div>
+</div></div>
+
+<div class="mod cl" id="mAdd"><div class="sheet">
+  <h2>Aggiungi</h2>
+  <div class="ml">
+    <button id="aPt"><span data-ic="plus"></span>Nuovo paziente</button>
+    <button id="aDr"><span data-ic="user"></span>Dottori di riferimento</button>
+    <button id="aXls"><span data-ic="table"></span>Importa da Excel / CSV</button>
+    <button id="aRec"><span data-ic="download"></span>Ricevi pazienti da un collega</button>
+  </div>
+  <p class="sm">Excel: colonne <i>Nome, Cognome, Indirizzo, Civico, CAP, Città, Zona, Telefono, Dottore</i> nella prima riga.</p>
+</div></div>
+
+<div class="mod cl" id="mMap"><div class="sheet">
+  <h2>Mappa dei pazienti</h2><div class="sm" id="mapInfo"></div>
+  <div class="hint" id="mapHint" style="display:none"><span>I pazienti hanno tutti lo stesso CAP: i pin si sovrappongono e non bastano a scegliere il giro.</span><button id="mapUseV">Usa le vie</button></div>
+  <div id="mBody">
+    <div id="map"></div>
+    <div id="mSide">
+      <div class="row" id="mTools"><button id="mAll">Tutti</button><button id="mNone">Nessuno</button><button id="mVisb">In vista</button><button id="mapLoc" aria-label="La mia posizione" data-ic="locate"></button></div>
+      <div id="mList"></div>
+    </div>
+  </div>
+  <div class="btns"><button id="mapGiro" class="p"></button></div>
+  <button id="mapPriv" class="lnk">Privacy della mappa</button>
+</div></div>
+
+<div class="mod cl" id="mMapPriv"><div class="sheet">
+  <h2>Mappa e privacy</h2>
+  <p class="sm" style="font-size:14px">Per mettere i pazienti sulla mappa l’app chiede a OpenStreetMap la posizione di un indirizzo. <b>Non invia mai nomi, telefoni o altri dati.</b> Scegli quanto indirizzo condividere:</p>
+  <p class="sm" id="pvHint" style="display:none;font-size:14px"><b>Nota:</b> i tuoi pazienti hanno quasi tutti lo stesso CAP. Con «Solo CAP e città» i pin si sovrapporrebbero e non servirebbero a scegliere il giro: per questo è preselezionata «Via, senza civico».</p>
+  <div class="ml" id="pvL">
+    <button class="pv" data-l="c"><b>Solo CAP e città</b><span class="sm">Massima privacy: i pin indicano la zona, non la casa. Inutile se i pazienti hanno tutti lo stesso CAP.</span></button>
+    <button class="pv" data-l="v"><b>Via, senza civico</b><span class="sm">Pin precisi alla via, ottimi se i pazienti hanno lo stesso CAP. Il servizio riceve nome della via, CAP e città, mai il civico.</span></button>
+    <button class="pv" data-l="f"><b>Indirizzo completo</b><span class="sm">Pin precisi al civico. Il servizio riceve l’indirizzo completo.</span></button>
+  </div>
+  <p class="sm">Le tessere della mappa vengono scaricate da OpenStreetMap, che vede il tuo indirizzo IP e l’area che guardi. La tua posizione (se la usi) resta sul dispositivo; le posizioni trovate si salvano sul dispositivo.</p>
+  <div class="btns"><button id="pvOk" class="p">Mostra la mappa</button></div>
+</div></div>
+
+<div class="mod cl" id="mFilt"><div class="sheet">
+  <h2>Filtri</h2><div class="sm" id="fCount"></div>
+  <div class="sec">Zona</div><div id="fZones" class="chips wrap"></div>
+  <div class="btns"><button id="fClr">Azzera filtri</button></div>
+</div></div>
+
+<div class="mod cl" id="mDocs"><div class="sheet">
+  <h2>Dottori di riferimento</h2><div id="dList"></div>
+  <div class="btns"><button id="dAdd" class="p"><span data-ic="plus"></span>Nuovo dottore</button></div>
+</div></div>
+
+<div class="mod cl" id="mData"><div class="sheet">
+  <h2>Dati e backup</h2>
+  <div class="ml">
+    <button id="bFold"><span data-ic="folder"></span>Dove salvare i dati</button><div id="fInfo" class="sm"></div>
+    <button id="bExp" class="p"><span data-ic="upload"></span>Salva backup (cifrato)</button>
+    <button id="bImp"><span data-ic="download"></span>Carica un backup</button><div id="bkInfo" class="sm"></div>
+  </div>
+</div></div>
+
+<div class="mod cl" id="mSw"><div class="sheet">
+  <h2 id="swT">Cedi pazienti</h2><div id="swBody"></div>
+</div></div>
+
+<div class="mod" id="mAsk"><div class="sheet"><h2 id="aT"></h2><p id="aM" class="sm" style="font-size:15px"></p><input id="aI" type="password" autocomplete="off"><div class="btns"><button id="aNo">Annulla</button><button id="aOk" class="p">OK</button></div></div></div>
+
+<div class="mod" id="mProf"><div class="sheet">
+  <h2 id="prT">Modifica profilo</h2><label>Nome e cognome</label><input id="prN" autocomplete="off">
+  <label>Devo chiamarti</label><div class="chips big" style="margin:0"><button class="chip" id="pM" type="button"><i class="dot" style="background:#2f5f8f"></i>Dottore</button><button class="chip" id="pF" type="button"><i class="dot" style="background:#b23a70"></i>Dottoressa</button></div>
+  <label>Tema</label><div class="chips" id="thL" style="margin:0"><button class="chip" data-t="auto" type="button">Automatico</button><button class="chip" data-t="light" type="button">Chiaro</button><button class="chip" data-t="dark" type="button">Scuro</button></div>
+  <div class="btns"><button id="prNo">Annulla</button><button id="prOk" class="p">Salva</button></div>
+</div></div>
+
+<div class="mod" id="mUsr"><div class="sheet">
+  <h2 id="nuT">Nuovo utente</h2><label>Nome e cognome</label><input id="nuN" autocomplete="off">
+  <label>Devo chiamarti</label><div class="chips big" style="margin:0"><button class="chip" id="uM" type="button"><i class="dot" style="background:#2f5f8f"></i>Dottore</button><button class="chip" id="uF" type="button"><i class="dot" style="background:#b23a70"></i>Dottoressa</button></div>
+  <label>Password</label><input id="nuP" type="password" autocomplete="new-password"><label>Ripeti password</label><input id="nuP2" type="password" autocomplete="new-password">
+  <div class="btns"><button id="nuNo">Annulla</button><button id="nuOk" class="p">Salva</button></div>
+</div></div>
+
+<div class="mod" id="mLog" style="background:var(--bg);align-items:center"><div class="sheet" style="border-radius:16px;background:none;max-width:420px;text-align:center;overflow:visible">
+  <div class="av" style="width:76px;height:76px;margin:0 auto 10px"><span data-ic="rod"></span></div>
+  <h2 style="font-size:28px;margin:0;padding:0">Deuxttò</h2>
+  <p class="sm" id="lSub" style="margin:4px 0 16px;font-size:15px"></p>
+  <div id="lHas" style="text-align:left"><label>Utente</label><select id="lD"></select>
+    <label>Password</label><input id="lP" type="password" autocomplete="current-password">
+    <div class="btns"><button id="lOk" class="p">Entra</button></div>
+    <div class="btns" style="margin-top:8px"><button id="lBio" type="button" style="display:none"><span data-ic="fingerprint"></span>Entra con impronta o Face ID</button></div></div>
+  <div class="btns" style="flex-direction:column"><button id="lNew"></button><button id="wImp" class="two"><b>Carica un backup</b><span class="sm">Il file che hai salvato con «Salva backup»: contiene pazienti, visite e utenti</span></button><button id="wFold" class="two"><b>Riprendi dalla cartella Lavoro</b><span class="sm">Carica i dati salvati in automatico su questo computer</span></button></div>
+  <p class="sm" id="lNote" style="margin-top:14px"></p>
+</div></div>
+
+<script>
+const $=s=>document.querySelector(s);
+const IP={
+rod:'<path d="M12 3.5v17.5"/><path d="M12 8c-4.5 0-4.5 3.5 0 3.5s4.5 3.5 0 3.5-4.5 3.5 0 3.5"/><path d="M12 5.5c2.5 0 3.7-1.2 4.5-3"/>',
+users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.4c2.2.7 3.5 2.6 3.5 5.6"/>',
+user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/>',
+route:'<circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H16a3.5 3.5 0 0 0 0-7H8a3.5 3.5 0 0 1 0-7h7.5"/>',
+swap:'<path d="M17 3l4 4-4 4M21 7H8M7 21l-4-4 4-4M3 17h13"/>',
+phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+pin:'<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+edit:'<path d="M4 20h4L19 9a2.8 2.8 0 0 0-4-4L4 16v4z"/><path d="M13.5 6.5l4 4"/>',
+trash:'<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>',
+plus:'<path d="M12 5v14M5 12h14"/>',
+logout:'<path d="M9 4H5v16h4M16 8l4 4-4 4M20 12H9"/>',
+download:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
+upload:'<path d="M12 16V5M7 9l5-5 5 5M5 20h14"/>',
+folder:'<path d="M3 6a2 2 0 0 1 2-2h4l2 3h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+file:'<path d="M6 3h8l5 5v13H6z"/><path d="M14 3v5h5M9 13h6M9 17h6"/>',
+table:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M10 4v16"/>',
+alert:'<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.5v.5"/>',
+check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+left:'<path d="M15 5l-7 7 7 7"/>',
+right:'<path d="M9 5l7 7-7 7"/>',
+down:'<path d="M6 9l6 6 6-6"/>',
+x:'<path d="M6 6l12 12M18 6L6 18"/>',
+filter:'<path d="M4 5h16l-6 8v6l-4-2v-4z"/>',
+sun:'<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>',
+save:'<path d="M5 4h11l3 3v13H5z"/><path d="M8 4v5h7V4M8 20v-6h8v6"/>',
+moon:'<path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/>',
+map:'<path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/>',
+locate:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="7"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/>',
+fingerprint:'<path d="M12 10a2 2 0 0 0-2 2c0 1.02-.1 2.51-.26 4"/><path d="M14 13.12c0 2.38 0 6.38-1 8.88"/><path d="M17.29 21.02c.12-.6.43-2.3.5-3.02"/><path d="M2 12a10 10 0 0 1 18-6"/><path d="M21.8 16c.2-2 .131-5.354 0-6"/><path d="M5 19.5C5.5 18 6 15 6 12a6 6 0 0 1 .34-2"/><path d="M8.65 22c.21-.66.45-1.32.57-2"/><path d="M9 6.8a6 6 0 0 1 9 5.2v2"/>'};
+const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IP[n]||""}</svg>`;
+document.querySelectorAll("[data-ic]").forEach(e=>e.innerHTML=ic(e.dataset.ic));
+/* finestre chiudibili: tasto X in alto a destra e tocco fuori */
+document.querySelectorAll(".mod.cl").forEach(m=>{const b=document.createElement("button");b.className="x";b.setAttribute("aria-label","Chiudi");b.innerHTML=ic("x");b.onclick=()=>show("#"+m.id,false);m.querySelector(".sheet").prepend(b);m.addEventListener("click",e=>{if(e.target===m)show("#"+m.id,false)})});
+const lib=u=>new Promise((res,rej)=>{const s=document.createElement("script");s.src=u;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+let _x,_p;
+const needX=()=>window.XLSX?Promise.resolve():(_x=_x||lib("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"));
+const needP=()=>window.jspdf?Promise.resolve():(_p=_p||lib("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"));
+const b64=u=>{let s="";for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
+const unb=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+async function dkey(pw,salt){const m=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:200000,hash:"SHA-256"},m,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
+async function enc(txt,pw){const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));const ct=new Uint8Array(await crypto.subtle.encrypt({name:"AES-GCM",iv},await dkey(pw,salt),new TextEncoder().encode(txt)));return JSON.stringify({afracare:1,salt:b64(salt),iv:b64(iv),data:b64(ct)})}
+async function dec(o,pw){const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:unb(o.iv)},await dkey(pw,unb(o.salt)),unb(o.data));return new TextDecoder().decode(pt)}
+/* finestre: il tasto Indietro del telefono chiude l'ultima finestra aperta (history), e la pagina sotto non scorre */
+/* Una sola voce nella cronologia finché c'è almeno una finestra aperta: così «chiudi una, apri un'altra» non crea corse. */
+const MOD=[];let igPop=0,viaPop=false,sent=false,sentT=0;
+function ensureSent(){if(!sent&&igPop===0&&MOD.length){try{history.pushState({dx:1},"");sent=true}catch(e){}}}
+function relSent(){clearTimeout(sentT);sentT=setTimeout(()=>{if(!MOD.length&&sent){sent=false;igPop++;try{history.back()}catch(e){igPop--}}},60)}
+function show(id,on=true){const el=$(id),was=el.classList.contains("show");el.classList.toggle("show",on);
+  if(id!=="#mLog"){
+    if(on&&!was){MOD.push(id);clearTimeout(sentT);ensureSent()}
+    else if(!on&&was){const i=MOD.lastIndexOf(id);if(i>=0){MOD.splice(i,1);if(!viaPop&&!MOD.length)relSent()}}}
+  document.body.classList.toggle("mo",!!document.querySelector(".mod.show"))}
+addEventListener("popstate",()=>{if(igPop>0){igPop--;if(!igPop)ensureSent();return}
+  sent=false;const id=MOD[MOD.length-1];if(!id)return;viaPop=true;if(id==="#mAsk")$("#aNo").click();if(MOD.includes(id))show(id,false);viaPop=false;ensureSent()});
+/* tastiera su iPhone: la finestra sta sopra la tastiera e il campo toccato resta in vista */
+if(window.visualViewport){const upd=()=>{const v=visualViewport;document.documentElement.style.setProperty("--kb",Math.max(0,innerHeight-v.height-v.offsetTop)+"px")};visualViewport.addEventListener("resize",upd);visualViewport.addEventListener("scroll",upd);upd()}
+document.addEventListener("focusin",e=>{if(e.target.matches("input,select,textarea")&&e.target.closest(".sheet"))setTimeout(()=>e.target.scrollIntoView({block:"center",behavior:"smooth"}),300)});
+["#fN","#fC","#fA","#fY","#fZ","#nuN","#prN"].forEach(i=>{const e=$(i);e.setAttribute("autocapitalize","words");e.setAttribute("autocorrect","off");e.setAttribute("enterkeyhint","next")});
+$("#q").setAttribute("enterkeyhint","search");
+function ask(t,m,o){o=o||{};return new Promise(r=>{$("#aT").textContent=t;$("#aM").textContent=m;const i=$("#aI");i.style.display=o.input?"":"none";i.type=o.text?"text":"password";i.value=o.value||"";$("#aOk").textContent=o.ok||"OK";$("#aOk").className=o.danger?"d":"p";show("#mAsk");if(o.input)setTimeout(()=>i.focus(),50);
+  const done=v=>{show("#mAsk",false);r(v)};$("#aOk").onclick=()=>done(o.input?i.value:true);$("#aNo").onclick=()=>done(null)})}
+async function exportData(){
+  const pw=await ask("Password del backup","Scegli una password per cifrare il file. Se la perdi, il backup non si può recuperare. Lascia vuoto per non cifrare.",{input:true,ok:"Continua"});
+  if(pw===null)return;
+  let out;
+  try{if(pw){out=await enc(JSON.stringify(S),pw)}else{if(!await ask("Backup in chiaro","Il file conterrà nomi, indirizzi e firme senza protezione. Continuare?",{ok:"Continua"}))return;out=JSON.stringify(S)}}catch(e){toast("Cifratura non disponibile");return}
+  show("#mData",false);
+  const nm=stamp(pw?"_cifrata":"_in-chiaro");
+  if(dirH&&dirOk&&await folderSave("Backup",nm,out)){S.lastBackup=Date.now();await save();banner();toast("Backup salvato in Lavoro › Backup");return}
+  if(await saveFile(nm,out,"application/json")){S.lastBackup=Date.now();await save();banner();toast("Backup completato")}}
+function stamp(sfx){const d=new Date(),q=n=>String(n).padStart(2,"0");return "deuxtto-"+d.getFullYear()+"-"+q(d.getMonth()+1)+"-"+q(d.getDate())+"_"+q(d.getHours())+q(d.getMinutes())+(sfx||"")+".json"}
+function banner(){const t=S.lastBackup,days=t?Math.floor((Date.now()-t)/864e5):null;
+  const old=S.patients.length&&(days===null||days>=30);
+  $("#bk").innerHTML=old?`<button class="bkb" id="bkGo">${ic("alert")}<span>${days===null?"Nessun backup fatto":"Ultimo backup "+days+" giorni fa"} · tocca per fare il backup</span></button>`:"";
+  $("#bkInfo").textContent=t?"Ultimo backup: "+new Date(t).toLocaleDateString("it-IT"):"Nessun backup ancora."}
+
+/* modello: S={patients[{...,own,dr}],visits[],users[{id,nome,sesso,salt,hash,bio}],doctors[{id,nome,own}]}.
+   "utente" = chi entra (vede i propri pazienti); "dottore" = dottore di riferimento del paziente (non entra) */
+let S={patients:[],visits:[],users:[],doctors:[]},month=ym(new Date()),filter="todo",editId=null,sigPid=null,visId=null,dl=null;
+let giro=false,xs=new Set(),zset=new Set(),VL=[],cur=null;
+function migrate(o){o=o||{};o.patients=o.patients||[];o.visits=o.visits||[];
+  if(!o.users){const old=Array.isArray(o.doctors)?o.doctors:[];o.users=old.filter(d=>d&&d.salt!==undefined);o.doctors=old.filter(d=>d&&d.salt===undefined)}
+  o.doctors=o.doctors||[];
+  o.patients.forEach(p=>{if(p.doc!==undefined){if(!p.own)p.own=p.doc;delete p.doc}});return o}
+const P=()=>S.patients.filter(p=>cur&&p.own===cur);
+const D=()=>S.doctors.filter(d=>d.own===cur);
+const drName=id=>(S.doctors.find(d=>d.id===id)||{}).nome||"";
+const byName=(a,b)=>(a.cognome+a.nome).localeCompare(b.cognome+b.nome,"it");
+const zones=()=>[...new Set(P().map(p=>p.zona).filter(Boolean))].sort((a,b)=>a.localeCompare(b,"it"));
+const streetCmp=(a,b)=>(a.zona||"").localeCompare(b.zona||"","it")||(a.cap||"").localeCompare(b.cap||"")||(a.indirizzo||"").localeCompare(b.indirizzo||"","it")||(parseInt(a.civico)||0)-(parseInt(b.civico)||0);
+function ym(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function monLabel(m){const[y,n]=m.split("-");return new Date(y,n-1,1).toLocaleDateString("it-IT",{month:"long",year:"numeric"})}
+function toastU(t,undo){const e=$("#toast");e.innerHTML=`<span>${esc(t)}</span><button id="tU">Annulla</button>`;e.style.display="flex";clearTimeout(e._t);
+  const end=()=>{e.style.display="none"};e._t=setTimeout(end,8000);
+  $("#tU").onclick=async()=>{clearTimeout(e._t);end();await undo()}}
+function toast(t){const e=$("#toast");e.textContent=t;e.style.display="block";clearTimeout(e._t);e._t=setTimeout(()=>e.style.display="none",2500)}
+
+/* tema chiaro / scuro (bottoncino nel profilo e nella pagina di accesso) */
+const TH={get(){try{return localStorage.getItem("dx-theme")}catch(e){return null}},set(v){try{v?localStorage.setItem("dx-theme",v):localStorage.removeItem("dx-theme")}catch(e){}}};
+function applyTheme(){const t=TH.get();if(t==="light"||t==="dark")document.documentElement.dataset.theme=t;else delete document.documentElement.dataset.theme;
+  document.querySelectorAll("#thL .chip").forEach(c=>c.classList.toggle("on",c.dataset.t===(t||"auto")))}
+document.querySelectorAll("#thL .chip").forEach(c=>c.onclick=()=>{TH.set(c.dataset.t==="auto"?null:c.dataset.t);applyTheme()});
+
+/* storage: IndexedDB */
+function idb(){return new Promise((res,rej)=>{const r=indexedDB.open("visite",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+async function load(){try{navigator.storage.persist().catch(()=>{})}catch(e){}try{const db=await idb();const v=await new Promise((res,rej)=>{const q=db.transaction("kv").objectStore("kv").get("state");q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});if(v&&v.patients)S=migrate(v)}catch(e){toast("Archivio locale non disponibile")}render()}
+async function save(){try{const db=await idb();await new Promise((res,rej)=>{const t=db.transaction("kv","readwrite");t.objectStore("kv").put(S,"state");t.oncomplete=res;t.onerror=()=>rej(t.error)});dirWrite()}catch(e){toast("Salvataggio non riuscito")}}
+
+/* elenco */
+const vis=(pid,m)=>S.visits.find(v=>v.pid===pid&&v.month===m);
+const visd=(pid,m)=>{const v=vis(pid,m);return v&&!v.nv?v:null};          /* visita fatta */
+const attempt=(pid,m)=>{const v=vis(pid,m);return v&&v.nv?v:null};       /* tentativo senza visita (assente, nessuna risposta) */
+const up1=t=>t.charAt(0).toUpperCase()+t.slice(1);
+const vtxt=v=>[v.pas&&v.pad?"PA "+v.pas+"/"+v.pad:"",v.spo2?"SpO2 "+v.spo2+"%":""].filter(Boolean).join(" · ");
+/* Opzioni delle note: per ora due, da modificare in seguito. nv:true = il paziente non è stato visitato (nessuna firma) */
+const NOTE_OPTS=[{t:"Chiamata senza risposta",nv:true},{t:"Assente",nv:true}];
+const isNv=t=>NOTE_OPTS.some(o=>o.t===t&&o.nv);
+const addr=p=>[[p.indirizzo,p.civico].filter(Boolean).join(" "),[p.cap,p.citta].filter(Boolean).join(" ")].filter(Boolean).join(", ");
+function results(){const q=$("#q").value.toLowerCase().trim();
+  let L=P().filter(p=>!q||[p.nome,p.cognome,addr(p),p.zona,p.telefono].join(" ").toLowerCase().includes(q));
+  L=L.filter(p=>filter==="all"||(filter==="done")===!!visd(p.id,month));
+  if(zset.size)L=L.filter(p=>zset.has(p.zona||"__none"));
+  return L.sort(zset.size||giro?streetCmp:byName)}
+function emptyMsg(tot){
+  if(!tot)return "Nessun paziente. Tocca + per aggiungerne uno o importa da Excel.";
+  const f=$("#q").value.trim()||zset.size,m=" in "+monLabel(month);
+  const base=filter==="todo"?"Nessun paziente da visitare"+m:filter==="done"?"Nessun paziente visitato"+m:"Nessun paziente";
+  return base+(f?" con questa ricerca":"")}
+function fchips(){const a=[];
+  if(zset.size)a.push(`<button class="chip on" data-x="z">${zset.size===1?(zset.has("__none")?"Zona non indicata":esc([...zset][0])):zset.size+" zone"}${ic("x")}</button>`);
+  $("#fch").innerHTML=a.join("");$("#fch").style.display=a.length?"flex":"none";$("#fBtn").classList.toggle("p",!!a.length)}
+function gbar(){const b=$("#gbar");b.style.display=giro?"block":"none";document.body.classList.toggle("g",giro);$("#add").style.display=giro?"none":"";
+  $("#gBtn").className="gbtn"+(giro?"":" p");$("#gBtn").disabled=!giro&&!VL.length;
+  $("#gBtn").innerHTML=giro?ic("x")+"Esci dal giro":ic("route")+"Avvia giro"+(VL.length?" ("+VL.length+")":"");
+  if(!giro)return;
+  const ch=VL.filter(p=>!xs.has(p.id)),st=ch.filter(addr).sort(streetCmp),skipped=ch.length-st.length,mk=a=>encodeURIComponent(addr(a)+", Italia");
+  let links="";
+  for(let i=0;i<st.length;i+=10){const c=st.slice(i,i+10),dest=c[c.length-1],w=c.slice(0,-1);
+    let u="https://www.google.com/maps/dir/?api=1&amp;travelmode=driving&amp;destination="+mk(dest);
+    if(i>0)u+="&amp;origin="+mk(st[i-1]);
+    if(w.length)u+="&amp;waypoints="+w.map(mk).join("%7C");
+    links+=`<a class="act" href="${u}" target="_blank" rel="noopener">${ic("route")}${st.length>10?"Percorso "+(i/10+1)+" ("+c.length+")":"Apri percorso ("+c.length+(c.length===1?" tappa)":" tappe)")}</a>`}
+  b.innerHTML=`<div class="row" style="margin-bottom:8px"><b style="flex:1">${ch.length} di ${VL.length} selezionati</b><button id="gAll">Tutti</button><button id="gNone">Nessuno</button></div>`+(skipped?`<div class="sm" style="margin-bottom:6px">${skipped} senza indirizzo: esclusi dal percorso</div>`:"")+(ch.length?`<div class="acts" style="flex-wrap:wrap;margin:0">${links}<button id="gCede" class="act alt">${ic("swap")}Cedi</button></div>`:`<div class="sm">Tocca i pazienti per selezionarli.</div>`)}
+function render(){
+  applyTheme();
+  const L=results();VL=L;fchips();$("#monLbl").textContent=monLabel(month);banner();gbar();
+  const tot=P().length,done=P().filter(p=>visd(p.id,month)).length;
+  const dc=me();$("#userBtn").hidden=!dc;if(dc)fitName();
+  const fm=!!dc&&dc.sesso==="f";document.documentElement.dataset.sex=fm?"f":dc?"m":"";$("#hName").textContent=fm?"Deuxttò(rè)":"Deuxttò";$("#tcol").content=fm?"#b23a70":dc?"#2f5f8f":"#3b4349";bioUi();
+  document.querySelectorAll("#st .chip").forEach(c=>c.classList.toggle("on",c.dataset.f===filter));
+  $("#list").innerHTML=(tot?`<div class="sm">Visitati ${done} su ${tot} in ${monLabel(month)}</div>`:"")+(L.length?L.map(p=>{const v=visd(p.id,month),at=attempt(p.id,month),on=giro?!xs.has(p.id):!!v;
+    return `<div class="pt ${giro&&on?"sel":""}" data-id="${p.id}"><button class="ck ${on?"on":""}" data-k="${p.id}" aria-label="${giro?"Seleziona":"Visitato"}">${on?ic("check"):""}</button>
+    <div class="inf" data-e="${p.id}"><b>${esc(p.cognome)} ${esc(p.nome)}</b>
+    ${p.telefono?`<span class="ad">${esc(p.telefono)}</span>`:""}${addr(p)?`<span class="ad">${esc(addr(p))}</span>`:""}${p.zona?`<span class="sm">Zona: ${esc(p.zona)}</span>`:""}${p.dr&&drName(p.dr)?`<span class="sm">Dott. ${esc(drName(p.dr))}</span>`:""}
+    <div class="acts"><a class="act ${p.telefono?"":"off"}" href="tel:${esc((p.telefono||"").replace(/[^\d+]/g,""))}">${ic("phone")}Chiama</a><a class="act ${addr(p)?"":"off"}" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(addr(p)+", Italia")}" target="_blank" rel="noopener">${ic("pin")}Mappa</a></div>
+    ${v?`<span class="sm">Visitato il ${new Date(v.date).toLocaleDateString("it-IT")}${vtxt(v)?" · "+vtxt(v):""}</span>`:""}${v&&v.nota?`<span class="sm nt">${esc(v.nota)}</span>`:""}${at?`<span class="sm nt">${esc(at.nota||"Non visitato")} · ${new Date(at.date).toLocaleDateString("it-IT")}</span>`:""}</div>
+    <button data-e="${p.id}" aria-label="Modifica">${ic("edit")}</button></div>`}).join(""):`<div class="empty">${emptyMsg(tot)}</div>`);
+}
+$("#bk").onclick=e=>{if(e.target.closest("#bkGo"))exportData()};
+$("#list").onclick=e=>{
+  if(giro){const c=e.target.closest(".pt");if(c&&!e.target.closest("a,button[data-e]")){const id=c.dataset.id;xs.has(id)?xs.delete(id):xs.add(id);render();return}}
+  const k=e.target.closest("[data-k]");if(k){const id=k.dataset.k,v=visd(id,month);if(v)showVisit(v);else openVisit(id);return}
+  const b=e.target.closest("button[data-e]")||(!e.target.closest("a")&&e.target.closest(".inf"));if(b)openPt(b.dataset.e)};
+$("#gBtn").onclick=()=>{giro=!giro;if(!giro)xs.clear();render();if(giro)scrollTo({top:0,behavior:"smooth"})};
+$("#gbar").onclick=e=>{
+  if(e.target.closest("#gAll")){xs.clear();render()}
+  else if(e.target.closest("#gNone")){VL.forEach(p=>xs.add(p.id));render()}
+  else if(e.target.closest("#gCede"))cedi(VL.filter(p=>!xs.has(p.id)).map(p=>p.id))};
+$("#q").oninput=render;
+document.querySelectorAll("#st .chip").forEach(c=>c.onclick=()=>{filter=c.dataset.f;render()});
+function shift(n){const[y,m]=month.split("-").map(Number);month=ym(new Date(y,m-1+n,1));render()}
+$("#prev").onclick=()=>shift(-1);$("#next").onclick=()=>shift(1);
+
+/* filtri (zona e dottore fanno parte della ricerca) */
+const fchip=(v,l)=>`<button class="chip ${zset.has(v)?"on":""}" data-k="z" data-v="${esc(v)}">${esc(l)}</button>`;
+function fillFilt(){const mine=P();
+  const zs=zones().map(z=>fchip(z,z));if(mine.some(p=>!p.zona))zs.push(fchip("__none","Zona non indicata"));
+  $("#fZones").innerHTML=zs.join("")||'<span class="sm">Nessuna zona inserita nei pazienti.</span>';
+  $("#fCount").textContent=VL.length+(VL.length===1?" paziente trovato":" pazienti trovati")}
+$("#fBtn").onclick=()=>{fillFilt();show("#mFilt")};
+$("#mFilt").addEventListener("click",e=>{const c=e.target.closest(".chip[data-k]");if(!c)return;const v=c.dataset.v;zset.has(v)?zset.delete(v):zset.add(v);render();fillFilt()});
+$("#fClr").onclick=()=>{zset.clear();render();fillFilt()};
+$("#fch").onclick=e=>{if(e.target.closest("[data-x]")){zset.clear();render()}};
+
+/* aggiungi */
+$("#add").onclick=()=>show("#mAdd");
+$("#aPt").onclick=()=>{show("#mAdd",false);openPt()};
+$("#aDr").onclick=()=>{show("#mAdd",false);docsList();show("#mDocs")};
+$("#aXls").onclick=()=>{show("#mAdd",false);$("#fx").click()};
+$("#aRec").onclick=()=>{show("#mAdd",false);$("#fs").click()};
+
+/* dottori di riferimento */
+async function newDoctor(){const n=await ask("Nuovo dottore","Nome e cognome del dottore di riferimento",{input:true,text:true,ok:"Aggiungi"});if(!n||!n.trim())return null;
+  const nm=n.trim(),ex=D().find(d=>d.nome.toLowerCase()===nm.toLowerCase());if(ex)return ex.id;
+  const d={id:uid(),nome:nm,own:cur};S.doctors.push(d);await save();return d.id}
+function docsList(){$("#dList").innerHTML=D().length?D().sort((a,b)=>a.nome.localeCompare(b.nome,"it")).map(d=>{const n=P().filter(p=>p.dr===d.id).length;
+  return `<div class="opt" style="justify-content:space-between"><span style="min-width:0"><b>${esc(d.nome)}</b><br><span class="sm">${n} ${n===1?"paziente":"pazienti"}</span></span><span class="row"><button data-r="${d.id}" aria-label="Rinomina">${ic("edit")}</button><button class="d" data-x="${d.id}" aria-label="Elimina">${ic("trash")}</button></span></div>`}).join(""):'<div class="empty">Nessun dottore. Aggiungine uno.</div>'}
+$("#dAdd").onclick=async()=>{if(await newDoctor())docsList()};
+$("#dList").onclick=async e=>{const b=e.target.closest("button");if(!b)return;
+  const id=b.dataset.r||b.dataset.x,d=S.doctors.find(x=>x.id===id);if(!d)return;
+  if(b.dataset.r){const n=await ask("Rinomina dottore","Nome e cognome",{input:true,text:true,value:d.nome,ok:"Salva"});if(n&&n.trim()){d.nome=n.trim();await save();docsList();render()}}
+  else{const aff=S.patients.filter(p=>p.dr===id);aff.forEach(p=>p.dr=null);S.doctors=S.doctors.filter(x=>x.id!==id);await save();docsList();render();
+    toastU("Dottore eliminato",async()=>{S.doctors.push(d);aff.forEach(p=>p.dr=id);await save();docsList();render()})}};
+
+/* scheda paziente */
+let prevDr="";
+function fillDr(sel){$("#fD").innerHTML=`<option value="">Nessun dottore</option>`+D().map(d=>`<option value="${d.id}">${esc(d.nome)}</option>`).join("")+`<option value="__new">Nuovo dottore</option>`;$("#fD").value=sel||"";prevDr=$("#fD").value}
+$("#fD").onchange=async e=>{if(e.target.value!=="__new"){prevDr=e.target.value;return}
+  const id=await newDoctor();fillDr(id||prevDr)};
+function openPt(id){editId=id||null;const p=S.patients.find(x=>x.id===id)||{};
+  $("#ptTitle").textContent=id?"Modifica paziente":"Nuovo paziente";
+  $("#fN").value=p.nome||"";$("#fC").value=p.cognome||"";$("#fA").value=p.indirizzo||"";$("#fV").value=p.civico||"";$("#fP").value=p.cap||"";$("#fY").value=p.citta||"";$("#fT").value=p.telefono||"";$("#fZ").value=p.zona||"";$("#zl").innerHTML=zones().map(z=>`<option value="${esc(z)}">`).join("");
+  fillDr(p.dr);
+  $("#ptDel").style.display=id?"":"none";$("#ptCedeRow").style.display=id?"":"none";histUi(id);show("#mPt")}
+function histUi(id){const H=$("#ptHist");if(!id){H.innerHTML="";return}
+  const vs=S.visits.filter(v=>v.pid===id).sort((a,b)=>b.month.localeCompare(a.month)).slice(0,12);
+  H.innerHTML=vs.length?`<div class="sec">Storico visite</div>`+vs.map(v=>`<button class="hrow" data-hv="${v.id}"><b>${esc(up1(monLabel(v.month)))}</b><span class="sm">${esc(vtxt(v)||"Nessun valore")}${v.nota?" · "+esc(v.nota):""}${v.nv?"":" · firmata"}</span></button>`).join(""):""}
+$("#ptHist").onclick=e=>{const b=e.target.closest("[data-hv]");if(!b)return;const v=S.visits.find(x=>x.id===b.dataset.hv);if(v)showVisit(v)};
+$("#ptCancel").onclick=()=>show("#mPt",false);
+$("#ptCede").onclick=()=>{const id=editId;show("#mPt",false);cedi([id])};
+$("#ptSave").onclick=async()=>{
+  const d={nome:$("#fN").value.trim(),cognome:$("#fC").value.trim(),indirizzo:$("#fA").value.trim(),civico:$("#fV").value.trim(),cap:$("#fP").value.trim(),citta:$("#fY").value.trim(),zona:$("#fZ").value.trim(),telefono:$("#fT").value.trim(),dr:$("#fD").value||null};
+  if(!d.nome&&!d.cognome){toast("Inserisci almeno nome o cognome");return}
+  if(editId)Object.assign(S.patients.find(x=>x.id===editId),d);else S.patients.push({id:uid(),...d,own:cur});
+  await save();show("#mPt",false);render()};
+$("#ptDel").onclick=async()=>{
+  const id=editId,pt=S.patients.find(x=>x.id===id),vs=S.visits.filter(v=>v.pid===id);if(!pt)return;
+  S.patients=S.patients.filter(p=>p.id!==id);S.visits=S.visits.filter(v=>v.pid!==id);
+  await save();show("#mPt",false);render();
+  toastU("Paziente eliminato",async()=>{S.patients.push(pt);S.visits.push(...vs);await save();render()})};
+
+/* firma */
+const cv=$("#cv"),cx=cv.getContext("2d");let drawing=false,inked=false;
+function clearCv(){cx.fillStyle="#fff";cx.fillRect(0,0,cv.width,cv.height);cx.strokeStyle="#111";cx.lineWidth=3;cx.lineCap="round";cx.lineJoin="round";inked=false}
+function pos(e){const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]}
+cv.addEventListener("pointerdown",e=>{drawing=true;cv.setPointerCapture(e.pointerId);const[x,y]=pos(e);cx.beginPath();cx.moveTo(x,y);cx.lineTo(x+.1,y+.1);cx.stroke();inked=true});
+cv.addEventListener("pointermove",e=>{if(!drawing)return;const[x,y]=pos(e);cx.lineTo(x,y);cx.stroke()});
+["pointerup","pointercancel"].forEach(t=>cv.addEventListener(t,()=>drawing=false));
+let VF=null,PEND=null;
+function openVisit(pid,editV,mo){const p=S.patients.find(x=>x.id===pid);if(!p)return;const m=editV?editV.month:(mo||month);
+  VF={pid,month:m,edit:editV?editV.id:null};PEND=null;
+  const old=editV||S.visits.find(v=>v.pid===pid&&v.month===m&&v.nv)||{};
+  $("#vfT").textContent=(editV?"Valori · ":"Visita · ")+p.cognome+" "+p.nome+" · "+monLabel(m);
+  $("#vNt").innerHTML='<option value="">Nessuna</option>'+NOTE_OPTS.map(o=>`<option>${esc(o.t)}</option>`).join("");
+  $("#vPs").value=old.pas||"";$("#vPd").value=old.pad||"";$("#vSp").value=old.spo2||"";$("#vNt").value=old.nota||"";
+  vfBtn();show("#mVf")}
+function vfBtn(){$("#vfOk").textContent=VF&&(VF.edit||isNv($("#vNt").value))?"Salva":"Avanti: firma"}
+$("#vNt").onchange=vfBtn;$("#vfNo").onclick=()=>show("#mVf",false);
+["#vPs","#vPd","#vSp"].forEach(i=>$(i).oninput=e=>{const t=e.target;t.value=t.value.replace(/\D/g,"");if(i==="#vPs"&&t.value.length===3)$("#vPd").focus()});
+function vfRead(){const g=i=>$(i).value.trim(),pas=g("#vPs"),pad=g("#vPd"),sp=g("#vSp"),n=Number;
+  if((pas&&!pad)||(!pas&&pad)){toast("Inserisci pressione massima e minima");return null}
+  if(pas&&(n(pas)<60||n(pas)>260||n(pad)<30||n(pad)>160)){toast("Pressione fuori dai valori plausibili");return null}
+  if(pas&&n(pas)<=n(pad)){toast("La massima deve essere maggiore della minima");return null}
+  if(sp&&(n(sp)<50||n(sp)>100)){toast("Saturazione fuori dai valori plausibili");return null}
+  return{pas,pad,spo2:sp,nota:$("#vNt").value}}
+$("#vfOk").onclick=async()=>{const d=vfRead();if(!d||!VF)return;
+  if(VF.edit){if(isNv(d.nota)){toast("Per segnare un’assenza annulla prima la visita");return}
+    Object.assign(S.visits.find(x=>x.id===VF.edit),d);await save();show("#mVf",false);render();toast("Valori salvati");return}
+  if(isNv(d.nota)){S.visits=S.visits.filter(v=>!(v.pid===VF.pid&&v.month===VF.month));
+    S.visits.push({id:uid(),pid:VF.pid,month:VF.month,date:new Date().toISOString(),nv:true,...d});await save();show("#mVf",false);render();toast(d.nota+": annotato");return}
+  PEND=d;show("#mVf",false);openSig(VF.pid)};
+function openSig(pid){sigPid=pid;const p=S.patients.find(x=>x.id===pid);$("#sigTitle").textContent="Firma · "+p.cognome+" "+p.nome+" · "+monLabel(VF.month);clearCv();show("#mSig")}
+$("#sigClear").onclick=clearCv;$("#sigCancel").onclick=()=>show("#mSig",false);
+$("#sigOk").onclick=async()=>{
+  if(!inked){toast("Serve la firma");return}
+  S.visits=S.visits.filter(v=>!(v.pid===sigPid&&v.month===VF.month&&v.nv));
+  S.visits.push({id:uid(),pid:sigPid,month:VF.month,date:new Date().toISOString(),sig:cv.toDataURL("image/png"),...(PEND||{})});PEND=null;
+  await save();show("#mSig",false);render();toast("Visita registrata")};
+function showVisit(v){visId=v.id;const p=S.patients.find(x=>x.id===v.pid);if(!p)return;
+  $("#visTitle").textContent=p.cognome+" "+p.nome+" · "+monLabel(v.month);
+  const kv=(a,b)=>`<div class="kv"><span>${a}</span><b>${esc(b)}</b></div>`;
+  $("#visBody").innerHTML=`<div class="sm" style="margin-bottom:4px">${v.nv?"Non visitato":"Visita"} · ${new Date(v.date).toLocaleString("it-IT")}</div>`
+    +(v.pas&&v.pad?kv("Pressione arteriosa",v.pas+"/"+v.pad+" mmHg"):"")+(v.spo2?kv("Saturazione",v.spo2+"%"):"")+(v.nota?kv("Note",v.nota):"")
+    +(!(v.pas||v.spo2||v.nota)?`<div class="sm">Nessun valore inserito.</div>`:"")
+    +(v.sig?`<img src="${v.sig}" alt="Firma" style="width:100%;background:#fff;border-radius:10px;margin-top:10px">`:"");
+  $("#visEdit").textContent=v.nv?"Registra la visita":"Modifica valori";$("#visDel").textContent=v.nv?"Elimina la nota":"Annulla visita";show("#mVis")}
+$("#visEdit").onclick=()=>{const v=S.visits.find(x=>x.id===visId);if(!v)return;show("#mVis",false);if(v.nv)openVisit(v.pid,null,v.month);else openVisit(v.pid,v)};
+$("#visDel").onclick=async()=>{const v=S.visits.find(x=>x.id===visId);if(!v)return;S.visits=S.visits.filter(x=>x.id!==visId);await save();show("#mVis",false);render();
+  toastU(v.nv?"Nota eliminata":"Visita annullata",async()=>{S.visits.push(v);await save();render()})};
+
+/* file */
+async function getDl(){if(!dl){try{dl=await claude.use("downloads")}catch(e){dl=null}}return dl}
+async function saveFile(name,data,mime,sub){
+  if(sub)await folderSave(sub,name,data);
+  try{const f=new File([data],name,{type:mime});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:name});return true}}catch(e){if(e&&e.name==="AbortError")return false}
+  const d=await getDl();if(!d){try{const u=URL.createObjectURL(new Blob([data],{type:mime})),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),4000);toast("File scaricato");return true}catch(e){toast("Salvataggio non riuscito");return false}}
+  try{await d.save({filename:name,data});toast("File salvato");return true}catch(e){if(e&&e.code!=="declined")toast("Salvataggio non riuscito")}return false}
+$("#bData").onclick=()=>{show("#mUser",false);fInfo();banner();show("#mData")};
+$("#bExp").onclick=exportData;
+$("#bImp").onclick=()=>{show("#mData",false);$("#fj").click()};
+async function readFile(f,msg){let o=JSON.parse(await f.text());
+  if(o.afracare){const pw=await ask("File cifrato",msg,{input:true,ok:"Apri"});if(!pw)return null;try{o=JSON.parse(await dec(o,pw))}catch(x){toast("Password errata");return null}}
+  return migrate(o)}
+$("#fj").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{const o=await readFile(f,"Inserisci la password del backup.");if(!o)return;if(!o.patients.length&&!o.users.length)throw 0;
+    const[a,b]=mergeData(o);await save();render();if(!cur)gate();toast(`Uniti: ${a} pazienti, ${b} visite`)}catch(err){toast("File JSON non valido")}};
+$("#fx").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{await needX();const wb=XLSX.read(await f.arrayBuffer());const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:""});
+    const g=(r,k)=>{const key=Object.keys(r).find(x=>x.trim().toLowerCase()===k);return key?String(r[key]).trim():""};
+    const drOf=n=>{n=(n||"").trim();if(!n)return null;let d=D().find(x=>x.nome.toLowerCase()===n.toLowerCase());if(!d){d={id:uid(),nome:n,own:cur};S.doctors.push(d)}return d.id};
+    let n=0;rows.forEach(r=>{const p={nome:g(r,"nome"),cognome:g(r,"cognome"),indirizzo:g(r,"indirizzo"),civico:g(r,"civico"),cap:g(r,"cap"),citta:g(r,"città")||g(r,"citta")||g(r,"comune"),zona:g(r,"zona")||g(r,"quartiere"),telefono:g(r,"telefono")};
+      if(!p.nome&&!p.cognome)return;
+      if(P().some(x=>x.nome===p.nome&&x.cognome===p.cognome&&x.telefono===p.telefono))return;
+      S.patients.push({id:uid(),...p,own:cur,dr:drOf(g(r,"dottore")||g(r,"medico"))});n++});
+    await save();render();toast(n+" pazienti importati")}catch(err){toast("Impossibile leggere il file")}};
+/* PDF del mese: uno per ogni dottore di riferimento (ogni dottore riceve solo i suoi pazienti) */
+const drLabel=n=>/^dott/i.test(n)?n:"Dott. "+n;
+function pdfGroups(){const g=new Map();
+  S.visits.filter(v=>v.month===month).forEach(v=>{const pt=P().find(x=>x.id===v.pid);if(!pt)return;const k=pt.dr&&drName(pt.dr)?pt.dr:"__none";(g.get(k)||g.set(k,[]).get(k)).push({v,p:pt})});
+  return[...g.entries()].map(([k,a])=>({k,name:k==="__none"?"Senza dottore di riferimento":drLabel(drName(k)),items:a.sort((x,y)=>byName(x.p,y.p))})).sort((a,b)=>a.name.localeCompare(b.name,"it"))}
+$("#bPdf").onclick=()=>{const G=pdfGroups();if(!G.length){toast("Nessuna visita in "+monLabel(month));return}
+  $("#pdT").textContent="PDF di "+monLabel(month);needP().catch(()=>{});
+  $("#pdList").innerHTML=G.map(g=>{const nv=g.items.filter(x=>x.v.nv).length,ok=g.items.length-nv;
+    return `<div class="opt" style="justify-content:space-between"><span style="min-width:0"><b>${esc(g.name)}</b><br><span class="sm">${ok} ${ok===1?"visitato":"visitati"}${nv?" · "+nv+" non "+(nv===1?"visitato":"visitati"):""}</span></span><button class="p" data-g="${esc(g.k)}" aria-label="Crea il PDF">${ic("file")}</button></div>`}).join("");
+  $("#pdAllRow").style.display=G.length>1?"":"none";show("#mPdf")};
+async function makePdf(g){await needP();const{jsPDF}=window.jspdf,d=new jsPDF({unit:"mm",format:"a4"}),u=me()||{};
+  const head=()=>{d.setFont(undefined,"bold");d.setFontSize(15);d.text("Deuxttò - Report mensile",14,16);d.setFont(undefined,"normal");d.setFontSize(10);
+    d.text(up1(monLabel(month)),14,23);d.text("Dottore: "+g.name,14,29);d.text("Visite effettuate da: "+(tit(u)+(u.nome||"")).trim(),14,35);d.setDrawColor(150);d.line(14,38,196,38)};
+  head();let y=44;const ok=g.items.filter(x=>!x.v.nv).length;
+  g.items.forEach(({v,p})=>{if(y>238){d.addPage();head();y=44}
+    d.setFont(undefined,"bold");d.setFontSize(11);d.text(p.cognome+" "+p.nome,14,y);d.setFont(undefined,"normal");d.setFontSize(9);
+    d.text((v.nv?"Non visitato · ":"Visita del ")+new Date(v.date).toLocaleDateString("it-IT"),14,y+5);
+    d.text(d.splitTextToSize(addr(p)+(p.telefono?" · Tel. "+p.telefono:""),112),14,y+10);
+    const vals=[v.pas&&v.pad?"Pressione arteriosa: "+v.pas+"/"+v.pad+" mmHg":"",v.spo2?"Saturazione: "+v.spo2+"%":""].filter(Boolean).join("     ");
+    d.text(vals||"Valori non rilevati",14,y+17);d.text("Note: "+(v.nota||"-"),14,y+22);
+    if(v.sig)d.addImage(v.sig,"PNG",150,y+2,44,18);else{d.setTextColor(120);d.text("Firma non disponibile",150,y+12);d.setTextColor(0)}
+    d.setDrawColor(210);d.line(14,y+27,196,y+27);y+=32});
+  if(y>228){d.addPage();head();y=44}
+  y+=6;d.setFontSize(10);d.text("Pazienti nel report: "+g.items.length+" (visitati: "+ok+")",14,y);y+=22;
+  d.text("Data: ____ / ____ / ________",14,y);d.line(120,y,196,y);d.setFontSize(9);d.text("Firma del dottore",120,y+5);
+  const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);d.setFontSize(8);d.setTextColor(120);d.text("Pagina "+i+" di "+n,105,291,{align:"center"})}
+  return{name:"report-"+month+"-"+(g.k==="__none"?"senza-dottore":g.name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""))+".pdf",data:d.output("arraybuffer")}}
+async function savePdfs(fs){for(const f of fs)await folderSave("PDF",f.name,f.data);
+  try{const arr=fs.map(f=>new File([f.data],f.name,{type:"application/pdf"}));if(navigator.canShare&&navigator.canShare({files:arr})){await navigator.share({files:arr,title:"Report "+monLabel(month)});return}}catch(e){if(e&&e.name==="AbortError")return}
+  for(const f of fs)await saveFile(f.name,f.data,"application/pdf")}
+async function pdfRun(keys){const G=pdfGroups().filter(g=>keys.includes(g.k));if(!G.length)return;
+  try{await needP()}catch(e){toast("Generatore PDF non caricato");return}
+  try{const fs=[];for(const g of G)fs.push(await makePdf(g));show("#mPdf",false);await savePdfs(fs)}catch(e){toast("Impossibile creare il PDF")}}
+$("#pdList").onclick=e=>{const b=e.target.closest("[data-g]");if(b)pdfRun([b.dataset.g])};
+$("#pdAll").onclick=()=>pdfRun(pdfGroups().map(g=>g.k));
+
+/* accesso e utenti */
+async function pwh(pw,salt){const m=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveBits"]);return b64(new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:200000,hash:"SHA-256"},m,256)))}
+const me=()=>S.users.find(u=>u.id===cur);
+const tit=u=>u&&u.sesso==="f"?"Dr.ssa ":u&&u.sesso==="m"?"Dr. ":"";
+/* se il nome non sta nella barra, il cognome si riduce all'iniziale (Dr.ssa Rossella C.) */
+function fitName(){const u=me(),el=$("#uNm");if(!u)return;el.textContent=tit(u)+u.nome;
+  if(el.scrollWidth>el.clientWidth+1){const w=u.nome.trim().split(/\s+/);if(w.length>1){const l=w.pop();el.textContent=tit(u)+w.join(" ")+" "+l.charAt(0).toUpperCase()+"."}}}
+addEventListener("resize",()=>{if(me())fitName()});
+function gate(){const has=S.users.length>0;
+  $("#lHas").style.display=has?"":"none";
+  $("#lSub").textContent=has?"Accedi per vedere i tuoi pazienti":"Benvenuto! Crea il tuo profilo per iniziare";
+  $("#lNew").textContent="Crea nuovo utente";$("#lNew").className=has?"":"p";
+  $("#wFold").style.display=FSA?"":"none";
+  $("#lNote").textContent=FSA?"I dati restano su questo computer.":"I dati restano su questo telefono.";
+  if(has){$("#lD").innerHTML=S.users.map(u=>`<option value="${u.id}">${esc(tit(u)+u.nome)}</option>`).join("");
+    try{const l=localStorage.getItem("dx-last");if(S.users.some(u=>u.id===l))$("#lD").value=l}catch(e){}}
+  $("#lP").value="";applyTheme();show("#mLog");bioUi()}
+const SX={u:"",p:""};
+function sexUI(k){$("#"+k+"M").className="chip"+(SX[k]==="m"?" on":"");$("#"+k+"F").className="chip"+(SX[k]==="f"?" on":"")}
+["u","p"].forEach(k=>{$("#"+k+"M").onclick=()=>{SX[k]="m";sexUI(k)};$("#"+k+"F").onclick=()=>{SX[k]="f";sexUI(k)}});
+function userForm(){$("#nuT").textContent="Nuovo utente";
+  $("#nuN").value=$("#nuP").value=$("#nuP2").value="";SX.u="";sexUI("u");show("#mUsr")}
+$("#lNew").onclick=userForm;$("#nuNo").onclick=()=>show("#mUsr",false);
+$("#nuOk").onclick=async()=>{const n=$("#nuN").value.trim(),p=$("#nuP").value;
+  if(!n){toast("Inserisci il nome");return}
+  if(!SX.u){toast("Scegli Dottore o Dottoressa");return}
+  if(p.length<4){toast("Password di almeno 4 caratteri");return}
+  if(p!==$("#nuP2").value){toast("Le password non coincidono");return}
+  const salt=crypto.getRandomValues(new Uint8Array(16)),first=!S.users.length,u={id:uid(),nome:n,sesso:SX.u,salt:b64(salt),hash:await pwh(p,salt)};
+  S.users.push(u);if(first){S.patients.forEach(x=>{if(!x.own)x.own=u.id});S.doctors.forEach(x=>{if(!x.own)x.own=u.id});cur=u.id}
+  await save();show("#mUsr",false);if(first){show("#mLog",false);render()}else{toast("Utente aggiunto");gate()}};
+$("#lOk").onclick=async()=>{const u=S.users.find(x=>x.id===$("#lD").value);if(!u)return;
+  if(await pwh($("#lP").value,unb(u.salt))!==u.hash){toast("Password errata");return}
+  enter(u)};
+function enter(u){cur=u.id;S.patients.forEach(x=>{if(!x.own)x.own=cur});S.doctors.forEach(x=>{if(!x.own)x.own=cur});try{localStorage.setItem("dx-last",cur)}catch(e){}show("#mLog",false);render();if(!u.sesso)openProf(true)}
+$("#lP").onkeydown=e=>{if(e.key==="Enter")$("#lOk").click()};
+$("#wImp").onclick=()=>$("#fj").click();$("#wFold").onclick=()=>$("#bFold").onclick();
+$("#bOut").onclick=()=>{cur=null;giro=false;xs.clear();zset.clear();show("#mUser",false);render();gate()};
+
+/* profilo (menu a tendina) */
+$("#userBtn").onclick=()=>{const u=me();if(!u)return;if($("#mUser").classList.contains("show")){show("#mUser",false);return}
+  $("#uN2").textContent=tit(u)+u.nome;const n=P().length;$("#uC").textContent=n+" pazienti · visitati "+P().filter(p=>visd(p.id,month)).length+" in "+monLabel(month);bioUi();show("#mUser")};
+document.addEventListener("click",e=>{if($("#mUser").classList.contains("show")&&!e.target.closest("#mUser,#userBtn"))show("#mUser",false)});
+function openProf(force){const u=me();if(!u)return;$("#prT").textContent=force?"Completa il profilo":"Modifica profilo";$("#prN").value=u.nome;SX.p=u.sesso||"";sexUI("p");$("#prNo").style.display=force?"none":"";show("#mProf")}
+$("#bName").onclick=()=>{show("#mUser",false);openProf(false)};
+$("#prNo").onclick=()=>show("#mProf",false);
+$("#prOk").onclick=async()=>{const u=me();if(!u)return;const n=$("#prN").value.trim();if(!n){toast("Inserisci il nome");return}if(!SX.p){toast("Scegli Dottore o Dottoressa");return}
+  u.nome=n;u.sesso=SX.p;await save();show("#mProf",false);render()};
+$("#bPw").onclick=async()=>{show("#mUser",false);const u=me();if(!u)return;const o=await ask("Cambia password","Password attuale",{input:true,ok:"Continua"});if(o===null)return;
+  if(await pwh(o,unb(u.salt))!==u.hash){toast("Password errata");return}
+  const n=await ask("Nuova password","Almeno 4 caratteri",{input:true,ok:"Salva"});if(!n)return;if(n.length<4){toast("Password troppo corta");return}
+  const s=crypto.getRandomValues(new Uint8Array(16));u.salt=b64(s);u.hash=await pwh(n,s);await save();toast("Password cambiata")};
+$("#bDel").onclick=async()=>{show("#mUser",false);const u=me();if(!u)return;const n=P().length;
+  if(n){toast("Hai "+n+" pazienti: cedili prima a un altro utente o a un collega (Cedi)");return}
+  const pw=await ask("Elimina utente","Scrivi la tua password per eliminare "+u.nome+".",{input:true,ok:"Elimina",danger:1});if(pw===null)return;
+  if(await pwh(pw,unb(u.salt))!==u.hash){toast("Password errata");return}
+  S.users=S.users.filter(x=>x.id!==u.id);S.doctors=S.doctors.filter(d=>d.own!==u.id);await save();cur=null;giro=false;xs.clear();render();gate();toast("Utente eliminato")};
+
+/* accesso con impronta o Face ID (WebAuthn, solo su questo dispositivo) */
+let BIO=false;
+(async()=>{try{BIO=!!window.PublicKeyCredential&&await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable()}catch(e){BIO=false}bioUi()})();
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+function bioUi(){const u=me();$("#bBio").hidden=!BIO||!u;if(u)$("#bioT").textContent=u.bio?"Disattiva impronta / Face ID":"Attiva impronta / Face ID";
+  const ld=S.users.find(x=>x.id===$("#lD").value);$("#lBio").style.display=BIO&&ld&&ld.bio&&$("#lHas").style.display!=="none"?"":"none"}
+$("#lD").onchange=bioUi;
+$("#bBio").onclick=async()=>{show("#mUser",false);const u=me();if(!u)return;
+  if(u.bio){u.bio=null;await save();toast("Accesso biometrico disattivato");bioUi();return}
+  try{const c=await navigator.credentials.create({publicKey:{challenge:rnd(32),rp:{name:"Deuxttò"},user:{id:new TextEncoder().encode(u.id),name:u.nome,displayName:u.nome},
+    pubKeyCredParams:[{type:"public-key",alg:-7},{type:"public-key",alg:-257}],authenticatorSelection:{authenticatorAttachment:"platform",userVerification:"required",residentKey:"discouraged"},timeout:60000,attestation:"none"}});
+    u.bio=b64(new Uint8Array(c.rawId));await save();toast("Accesso biometrico attivato")}catch(e){toast("Non è stato possibile attivarlo su questo dispositivo")}bioUi()};
+$("#lBio").onclick=async()=>{const u=S.users.find(x=>x.id===$("#lD").value);if(!u||!u.bio)return;
+  try{await navigator.credentials.get({publicKey:{challenge:rnd(32),allowCredentials:[{type:"public-key",id:unb(u.bio)}],userVerification:"required",timeout:60000}});enter(u)}
+  catch(e){toast("Riconoscimento non riuscito: usa la password")}};
+$("#home").onclick=()=>{giro=false;xs.clear();zset.clear();filter="todo";$("#q").value="";month=ym(new Date());render();scrollTo({top:0,behavior:"smooth"})};
+
+/* cedi pazienti */
+let SW=null,CD="file";
+function swPick(title,items,o){SW={sel:new Set(o.pre||items.map(x=>x.id))};$("#swT").textContent=title;
+  $("#swBody").innerHTML=`<div class="row" style="margin-bottom:6px"><b id="swN" style="flex:1"></b><button id="swAll">Tutti</button><button id="swNo">Nessuno</button></div>${o.extra||""}<div id="swL">`+items.map(x=>`<label class="opt"><input type="checkbox" data-i="${x.id}" ${SW.sel.has(x.id)?"checked":""}><span style="min-width:0"><b>${esc(x.l)}</b><br><span class="sm">${esc(x.s||"")}</span></span></label>`).join("")+`</div><div class="btns"><button id="swGo" class="p">${o.go}</button></div>`;
+  const upd=()=>$("#swN").textContent=SW.sel.size+" selezionati";upd();
+  $("#swL").onchange=e=>{const i=e.target.dataset.i;e.target.checked?SW.sel.add(i):SW.sel.delete(i);upd()};
+  const all=on=>{document.querySelectorAll("#swL input").forEach(c=>{c.checked=on;on?SW.sel.add(c.dataset.i):SW.sel.delete(c.dataset.i)});upd()};
+  $("#swAll").onclick=()=>all(true);$("#swNo").onclick=()=>all(false);
+  $("#swGo").onclick=()=>{if(!SW.sel.size){toast("Seleziona almeno un paziente");return}o.fn([...SW.sel])};
+  show("#mSw")}
+const ptItem=p=>({id:p.id,l:(p.cognome+" "+p.nome).trim(),s:addr(p)});
+function cedi(pre){if(!P().length){toast("Non hai pazienti da cedere");return}
+  const others=S.users.filter(u=>u.id!==cur);CD="file";
+  swPick("Cedi pazienti",P().sort(byName).map(ptItem),{pre,go:"Cedi",
+    extra:`<div class="chips big"><button class="chip on" id="cdF" type="button">${ic("upload")}A un collega</button><button class="chip" id="cdT" type="button">${ic("users")}Su questo telefono</button></div>
+      <div id="cdFile"><label class="opt"><input type="checkbox" id="swV" checked><span>Includi storico visite e firme</span></label><p class="sm">Crei un file cifrato da mandare con WhatsApp, e-mail o AirDrop.</p></div>
+      <div id="cdTel" style="display:none"><label>Cedi a</label><select id="swD">${others.map(u=>`<option value="${u.id}">${esc(tit(u)+u.nome)}</option>`).join("")}</select></div>`,
+    fn:ids=>CD==="file"?swSend(ids):moveTo(ids,$("#swD").value)});
+  const mode=m=>{if(m==="tel"&&!others.length){toast("Non ci sono altri utenti su questo telefono: creane uno dalla pagina di accesso");return}
+    CD=m;$("#cdF").classList.toggle("on",m==="file");$("#cdT").classList.toggle("on",m==="tel");$("#cdFile").style.display=m==="file"?"":"none";$("#cdTel").style.display=m==="tel"?"":"none"};
+  $("#cdF").onclick=()=>mode("file");$("#cdT").onclick=()=>mode("tel")}
+async function moveTo(ids,t){const u=S.users.find(x=>x.id===t);if(!u)return;const set=new Set(ids),mv=S.patients.filter(p=>set.has(p.id));
+  const old=mv.map(p=>({p,own:p.own,dr:p.dr}));
+  const names=new Map();mv.forEach(p=>{if(p.dr&&!names.has(p.dr))names.set(p.dr,drName(p.dr))});
+  const map=new Map();names.forEach((nm,id)=>{let d=S.doctors.find(x=>x.own===t&&x.nome.toLowerCase()===nm.toLowerCase());if(!d){d={id:uid(),nome:nm,own:t};S.doctors.push(d)}map.set(id,d.id)});
+  mv.forEach(p=>{p.own=t;p.dr=p.dr?map.get(p.dr)||null:null});
+  await save();show("#mSw",false);render();
+  toastU(ids.length+" pazienti ceduti a "+u.nome,async()=>{old.forEach(o=>{o.p.own=o.own;o.p.dr=o.dr});await save();render()})}
+async function swSend(ids){const inc=$("#swV").checked,set=new Set(ids);
+  const pw=await ask("Password del file","Scegli una password per cifrare il file e comunicala al collega su un altro canale. Vuoto = senza protezione.",{input:true,ok:"Continua"});if(pw===null)return;
+  if(!pw&&!await ask("File in chiaro","Il file conterrà nomi, indirizzi"+(inc?" e firme":"")+" senza protezione. Continuare?",{ok:"Continua"}))return;
+  const pts=S.patients.filter(p=>set.has(p.id)),refs=new Set(pts.map(p=>p.dr).filter(Boolean));
+  const o={scambio:1,da:(me()||{}).nome||"",docs:S.doctors.filter(d=>refs.has(d.id)).map(d=>({id:d.id,nome:d.nome})),patients:pts.map(p=>{const r={...p};delete r.own;return r}),visits:inc?S.visits.filter(v=>set.has(v.pid)):[]};
+  let out;try{out=pw?await enc(JSON.stringify(o),pw):JSON.stringify(o)}catch(e){toast("Cifratura non disponibile");return}
+  if(!await saveFile("deuxtto-pazienti-"+new Date().toISOString().slice(0,10)+".json",out,"application/json","Cessioni"))return;
+  show("#mSw",false);
+  const ps=S.patients.filter(p=>set.has(p.id)),vs=S.visits.filter(v=>set.has(v.pid));
+  S.patients=S.patients.filter(p=>!set.has(p.id));S.visits=S.visits.filter(v=>!set.has(v.pid));await save();render();
+  toastU(ids.length+" pazienti ceduti, tolti dal tuo elenco",async()=>{S.patients.push(...ps);S.visits.push(...vs);await save();render()})}
+function importDoctors(list){const m=new Map();(list||[]).forEach(d=>{let x=D().find(y=>y.nome.trim().toLowerCase()===String(d.nome).trim().toLowerCase());if(!x){x={id:uid(),nome:d.nome,own:cur};S.doctors.push(x)}m.set(d.id,x.id)});return m}
+$("#fs").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{const o=await readFile(f,"Inserisci la password che ti ha dato il collega.");if(!o)return;
+    if(!o.patients.length)throw 0;
+    const L=o.patients;swPick("Ricevuti da "+(o.da||"un collega"),L.map(ptItem),{go:"Importa",fn:async ids=>{
+      const dm=importDoctors(o.docs),map=new Map();let n=0,dup=0;
+      ids.forEach(i=>{const p=L.find(x=>x.id===i);if(!p)return;
+        const same=P().find(x=>x.nome===p.nome&&x.cognome===p.cognome&&(x.telefono||"")===(p.telefono||""));
+        if(same){map.set(i,same.id);dup++;return}
+        const nid=S.patients.some(x=>x.id===i)?uid():i;map.set(i,nid);S.patients.push({...p,id:nid,own:cur,dr:p.dr?dm.get(p.dr)||null:null});n++});
+      const vs=new Set(S.visits.map(v=>v.id));let nv=0;(o.visits||[]).forEach(v=>{if(map.has(v.pid)&&!vs.has(v.id)){S.visits.push({...v,pid:map.get(v.pid)});nv++}});
+      await save();show("#mSw",false);render();toast(n+" nuovi pazienti"+(dup?", "+dup+" già presenti":"")+(nv?", "+nv+" visite":""))}})}
+  catch(err){toast("File non valido")}};
+
+/* mappa dei pazienti: Leaflet + OpenStreetMap solo come sfondo visivo. Al servizio vanno SOLO indirizzi parziali o completi (a scelta, di base CAP e città), mai nomi o altri dati.
+   Pin numerati; dettagli e selezione stanno nel pannello dell'app (la selezione è la stessa del giro: xs). Posizioni trovate in S.geoc[domanda]={lat,lng}|0 */
+let _l,LMAP=null,LGRP=null,LME=null,PINS=[],MI=[],mapRun=0,MYPOS=null,MS={};
+const needL=()=>window.L?Promise.resolve():(_l=_l||new Promise((res,rej)=>{const c=document.createElement("link");c.rel="stylesheet";c.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";document.head.appendChild(c);lib("https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js").then(res,rej)}));
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const km=(a,b)=>{const t=x=>x*Math.PI/180,dl=t(b[0]-a[0]),dn=t(b[1]-a[1]),h=Math.sin(dl/2)**2+Math.cos(t(a[0]))*Math.cos(t(b[0]))*Math.sin(dn/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+const kmTxt=d=>d.toFixed(1).replace(".",",")+" km";
+const PVL={c:"Solo CAP e città",v:"Via, senza civico",f:"Indirizzo completo"};
+const mapLevel=()=>{try{const l=localStorage.getItem("dx-map");return PVL[l]?l:null}catch(e){return null}};
+let PVSEL="c";
+function pvUi(){document.querySelectorAll("#pvL .pv").forEach(b=>b.classList.toggle("on",b.dataset.l===PVSEL))}
+document.querySelectorAll("#pvL .pv").forEach(b=>b.onclick=()=>{PVSEL=b.dataset.l;pvUi()});
+const sameCap=()=>{const m=P();return m.length>=3&&new Set(m.map(p=>p.cap||"")).size<=2};
+function openPriv(){PVSEL=mapLevel()||(sameCap()?"v":"c");pvUi();$("#pvHint").style.display=sameCap()?"":"none";show("#mMapPriv")}
+$("#pvOk").onclick=()=>{try{localStorage.setItem("dx-map",PVSEL)}catch(e){}show("#mMapPriv",false);openMap()};
+$("#mapPriv").onclick=()=>{show("#mMap",false);openPriv()};
+function geoQ(p,lv){const city=[p.cap,p.citta].filter(Boolean).join(" ");if(!city)return "";
+  if(lv==="v"&&p.indirizzo)return p.indirizzo+", "+city+", Italia";
+  if(lv==="f"&&addr(p))return addr(p)+", Italia";
+  return city+", Italia"}
+async function openMap(){
+  if(!mapLevel()){openPriv();return}
+  show("#mMap");$("#mapInfo").textContent="Carico la mappa";
+  try{await needL()}catch(e){_l=null;show("#mMap",false);toast("Mappa non disponibile: serve la connessione a internet");return}
+  if(!LMAP){LMAP=L.map("map").setView([42.5,12.5],5);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(LMAP);LGRP=L.layerGroup().addTo(LMAP)}
+  setTimeout(()=>LMAP.invalidateSize(),80);
+  mapDraw()}
+const selN=()=>MI.filter(x=>!xs.has(x.p.id)).length;
+function infoUpd(){const lv=mapLevel()||"c";
+  $("#mapInfo").textContent=MI.length+(MI.length===1?" paziente":" pazienti")+" · "+selN()+" selezionati · "+PVL[lv]+(MS.noQ?" · "+MS.noQ+" senza CAP o città":"")+(MS.nf?" · "+MS.nf+" non trovati":"")+(MS.stop?" · ricerca interrotta":"");
+  $("#mapGiro").innerHTML=ic("route")+"Avvia giro ("+selN()+")";
+  $("#mapHint").style.display=(lv==="c"&&MS.same)?"flex":"none"}
+function paint(){PINS.forEach(x=>{const el=x.m.getElement();if(!el)return;el.classList.toggle("on",!xs.has(x.p.id));el.classList.toggle("vd",!!visd(x.p.id,month))});
+  document.querySelectorAll("#mList .mi").forEach(r=>{const on=!xs.has(r.dataset.id),k=r.querySelector(".ck");k.classList.toggle("on",on);k.innerHTML=on?ic("check"):""});infoUpd()}
+function togSel(id,scroll){xs.has(id)?xs.delete(id):xs.add(id);paint();if(scroll){const r=document.querySelector('#mList .mi[data-id="'+id+'"]');if(r)r.scrollIntoView({block:"nearest",behavior:"smooth"})}}
+function listPanel(have,rest){const lv=mapLevel()||"c";
+  const row=(x,n)=>`<div class="mi" data-id="${x.p.id}"><button class="ck" data-s="${x.p.id}" aria-label="Seleziona"></button><div class="mt" data-f="${x.p.id}">${n?`<span class="num">${n}</span>`:""}<span class="mtx"><b>${esc(x.p.cognome)} ${esc(x.p.nome)}</b><span class="sm">${esc(addr(x.p)||"Indirizzo mancante")}${x.p.zona?" · "+esc(x.p.zona):""}${x.d!=null?" · "+(lv==="f"?"":"circa ")+kmTxt(x.d):""}</span></span></div></div>`;
+  $("#mList").innerHTML=have.map((x,i)=>row(x,i+1)).join("")+(rest.length?`<div class="sec">Senza posizione sulla mappa (${rest.length})</div>`+rest.map(x=>row(x,0)).join(""):"")}
+function renderMap(items,fit){const lv=mapLevel()||"c",g=S.geoc||{};LGRP.clearLayers();PINS=[];
+  const have=items.filter(x=>x.q&&g[x.q]),rest=items.filter(x=>!(x.q&&g[x.q]));
+  have.forEach(x=>{x.d=MYPOS?km(MYPOS,[g[x.q].lat,g[x.q].lng]):null});rest.forEach(x=>x.d=null);
+  have.sort((a,b)=>MYPOS?a.d-b.d:streetCmp(a.p,b.p));
+  const grp={};have.forEach(x=>{const c=g[x.q];(grp[c.lat+","+c.lng]=grp[c.lat+","+c.lng]||[]).push(x)});
+  const R={c:0.0009,v:0.0003,f:0.00012}[lv];
+  Object.values(grp).forEach(a=>a.forEach((x,i)=>{const c=g[x.q];let la=c.lat,ln=c.lng;if(a.length>1){const r=R*Math.sqrt(a.length),t=2*Math.PI*i/a.length;la+=r*Math.sin(t);ln+=r*Math.cos(t)/Math.cos(c.lat*Math.PI/180)}x.ll=[la,ln]}));
+  have.forEach((x,i)=>{x.n=i+1;x.m=L.marker(x.ll,{icon:L.divIcon({className:"mk",html:"<b>"+x.n+"</b>",iconSize:[30,30],iconAnchor:[15,15]}),keyboard:false}).addTo(LGRP);x.m.on("click",()=>togSel(x.p.id,true));PINS.push(x)});
+  MS.same=items.length>=3&&new Set(items.map(x=>x.q).filter(Boolean)).size<=2;MS.noQ=items.filter(x=>!x.q).length;MS.nf=items.filter(x=>x.q&&g[x.q]===0).length;
+  listPanel(have,rest);paint();
+  if(fit&&PINS.length){const b=L.latLngBounds(PINS.map(x=>x.ll));if(MYPOS)b.extend(MYPOS);LMAP.fitBounds(b,{padding:[30,30],maxZoom:lv==="c"?13:16})}}
+async function mapDraw(){const run=++mapRun,lv=mapLevel()||"c";S.geoc=S.geoc||{};MS={};
+  const items=results().map(p=>({p,q:geoQ(p,lv)}));MI=items;renderMap(items,true);
+  const todo=[...new Set(items.filter(x=>x.q&&!(x.q in S.geoc)).map(x=>x.q))].sort(()=>Math.random()-.5);
+  for(let i=0;i<todo.length;i++){
+    if(run!==mapRun||!$("#mMap").classList.contains("show"))return;
+    $("#mapInfo").textContent="Cerco le posizioni: "+(i+1)+" di "+todo.length;
+    const q=todo[i];
+    try{const r=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=it&q="+encodeURIComponent(q));
+      if(!r.ok)throw 0;const j=await r.json();S.geoc[q]=j[0]?{lat:+j[0].lat,lng:+j[0].lon}:0}
+    catch(e){toast("Servizio di mappe non raggiungibile: riprova più tardi");MS.stop=true;break}
+    renderMap(items,false);
+    if(i<todo.length-1)await sleep(1100)}
+  await save();if(run!==mapRun)return;renderMap(items,true)}
+$("#mList").onclick=e=>{const s=e.target.closest("[data-s]");if(s){togSel(s.dataset.s,false);return}
+  const f=e.target.closest("[data-f]");if(!f)return;const x=PINS.find(y=>y.p.id===f.dataset.f);if(!x)return;
+  LMAP.setView(x.ll,Math.max(LMAP.getZoom(),(mapLevel()==="c")?13:16));
+  const el=x.m.getElement(),row=f.closest(".mi");if(el)el.classList.add("hl");row.classList.add("hl");setTimeout(()=>{if(el)el.classList.remove("hl");row.classList.remove("hl")},1600)};
+$("#mAll").onclick=()=>{xs.clear();paint()};
+$("#mNone").onclick=()=>{MI.forEach(x=>xs.add(x.p.id));paint()};
+$("#mVisb").onclick=()=>{const b=LMAP.getBounds(),ins=new Set(PINS.filter(x=>b.contains(x.ll)).map(x=>x.p.id));if(!ins.size){toast("Nessun paziente nella zona visibile");return}
+  xs=new Set(MI.filter(x=>!ins.has(x.p.id)).map(x=>x.p.id));paint()};
+$("#mapBtn").onclick=openMap;
+$("#mapUseV").onclick=async()=>{if(!await ask("Usare le vie","Per distinguere i pazienti l’app invierà a OpenStreetMap il nome della via, il CAP e la città (mai il civico, i nomi o altri dati). Continuare?",{ok:"Continua"}))return;
+  try{localStorage.setItem("dx-map","v")}catch(e){}mapDraw()};
+$("#mapLoc").onclick=()=>{if(!navigator.geolocation||!LMAP){toast("Posizione non disponibile");return}
+  navigator.geolocation.getCurrentPosition(pos=>{MYPOS=[pos.coords.latitude,pos.coords.longitude];
+    if(LME)LME.remove();LME=L.circleMarker(MYPOS,{radius:8,color:"#fff",weight:3,fillColor:"#1a73e8",fillOpacity:1}).addTo(LMAP);
+    renderMap(MI,true);toast("Elenco ordinato dal più vicino")},()=>toast("Non riesco a trovare la tua posizione"),{timeout:15000})};
+$("#mapGiro").onclick=()=>{const n=selN();if(!n){toast("Seleziona almeno un paziente");return}
+  show("#mMap",false);giro=true;render();scrollTo({top:0,behavior:"smooth"})};
+
+/* cartella dati (solo browser da computer) */
+const FSA=!!window.showDirectoryPicker;let dirH=null,dirOk=false;
+async function kvGet(k){const db=await idb();return new Promise(r=>{const q=db.transaction("kv").objectStore("kv").get(k);q.onsuccess=()=>r(q.result);q.onerror=()=>r(null)})}
+async function kvPut(k,v){const db=await idb();return new Promise(r=>{const t=db.transaction("kv","readwrite");t.objectStore("kv").put(v,k);t.oncomplete=r;t.onerror=r})}
+async function dirInit(){if(!FSA)return;try{dirH=(await kvGet("dir"))||null;if(dirH)dirOk=(await dirH.queryPermission({mode:"readwrite"}))==="granted"}catch(e){dirH=null}fInfo()}
+async function folderSave(sub,name,data){if(!dirH||!dirOk)return false;
+  try{const d=sub?await dirH.getDirectoryHandle(sub,{create:true}):dirH,w=await(await d.getFileHandle(name,{create:true})).createWritable();await w.write(data);await w.close();return true}
+  catch(e){dirOk=false;fInfo();return false}}
+const dirWrite=()=>folderSave("","deuxtto-dati.json",JSON.stringify(S));
+function fInfo(){$("#fInfo").textContent=!FSA?"Su telefono il browser non permette una cartella fissa: con «Salva backup» scegli tu dove mettere il file (File, Drive, Mail).":!dirH?"Nessuna cartella scelta: i dati stanno solo nel browser.":dirOk?"Cartella «"+dirH.name+"»: salvataggio automatico attivo (dati sempre aggiornati; backup, cessioni e PDF nelle sottocartelle).":"Cartella «"+dirH.name+"»: tocca il pulsante per riattivarla.";
+  $("#bFold").innerHTML=ic("folder")+(FSA?(dirH&&!dirOk?"Riattiva la cartella":"Scegli la cartella dei dati"):"Dove salvare i dati")}
+$("#bFold").onclick=async()=>{
+  if(!FSA){await ask("Dove salvare i dati","Su iPhone e Android il browser non permette di scegliere una cartella fissa. Usa «Salva backup»: il telefono ti fa scegliere dove mettere il file (File, Drive, Mail, WhatsApp). Per ricaricarlo usa «Carica un backup». Su computer (Chrome o Edge) la cartella si sceglie e i dati vi si salvano da soli.",{ok:"Ho capito"});return}
+  try{if(dirH&&!dirOk){dirOk=(await dirH.requestPermission({mode:"readwrite"}))==="granted";if(dirOk){await dirWrite();fInfo();toast("Cartella riattivata");return}}
+    const h=await showDirectoryPicker({mode:"readwrite",id:"deuxtto"}),ex=h.name==="Lavoro";
+    if(!await ask("Cartella «Lavoro»",(ex?"Userò la cartella «Lavoro» che hai scelto.":"Creerò (o userò, se c’è già) la cartella «Lavoro» dentro «"+h.name+"».")+" Dentro metterò il file dei dati (deuxtto-dati.json, sempre aggiornato) e le sottocartelle Backup, Cessioni e PDF. I file sono in chiaro: scegli un posto protetto.",{ok:"Continua"}))return;
+    const w=ex?h:await h.getDirectoryHandle("Lavoro",{create:true});
+    dirH=w;dirOk=true;await kvPut("dir",w);
+    try{const f=await(await w.getFileHandle("deuxtto-dati.json")).getFile(),o=migrate(JSON.parse(await f.text()));
+      if(o.patients.length&&await ask("Dati già presenti","Nella cartella c’è già un file di dati. Unirlo a quelli di questo dispositivo?",{ok:"Unisci"})){const[a,b]=mergeData(o);await save();render();if(!cur)gate();toast("Uniti: "+a+" pazienti, "+b+" visite")}}catch(x){}
+    await dirWrite();fInfo();toast("Dati salvati nella cartella Lavoro")}catch(e){if(!e||e.name!=="AbortError")toast("Cartella non disponibile")}};
+/* Salva ora: da computer scrive subito nella cartella Lavoro (dati + backup con data); da telefono apre il salvataggio del backup */
+$("#bNow").onclick=async()=>{show("#mUser",false);
+  if(FSA&&dirH&&!dirOk){try{dirOk=(await dirH.requestPermission({mode:"readwrite"}))==="granted"}catch(e){}fInfo()}
+  if(dirH&&dirOk){await dirWrite();if(await folderSave("Backup",stamp("_in-chiaro"),JSON.stringify(S))){S.lastBackup=Date.now();await save();banner();toast("Salvato nella cartella Lavoro");return}}
+  if(FSA&&!dirH){if(await ask("Nessuna cartella","Non hai ancora scelto la cartella «Lavoro». Vuoi sceglierla ora?",{ok:"Scegli"}))$("#bFold").click();return}
+  exportData()};
+function mergeData(o){
+  (o.users||[]).forEach(u=>{if(!S.users.some(x=>x.id===u.id))S.users.push({...u,bio:null})});
+  (o.doctors||[]).forEach(d=>{if(!S.doctors.some(x=>x.id===d.id))S.doctors.push(d)});
+  const pm=new Set(S.patients.map(p=>p.id));let a=0,b=0;
+  (o.patients||[]).forEach(p=>{if(!pm.has(p.id)){if(!p.own&&cur)p.own=cur;S.patients.push(p);a++}});
+  const vs=new Set(S.visits.map(v=>v.id));(o.visits||[]).forEach(v=>{if(!vs.has(v.id)){S.visits.push(v);b++}});return[a,b]}
+
+load().then(()=>{dirInit();gate()});
+if("serviceWorker" in navigator&&location.protocol.indexOf("http")===0)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
