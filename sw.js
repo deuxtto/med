@@ -2,7 +2,7 @@
    File dell'app: RETE PRIMA (con internet si vede sempre l'ultima versione; senza rete o con rete molto lenta si usa la copia salvata).
    Librerie su cdnjs (hanno la versione nel nome): copia salvata prima.
    Non serve più cambiare V per far arrivare un aggiornamento; V serve solo a ripulire la vecchia copia salvata. */
-const V = "deuxtto-v9";
+const V = "deuxtto-v10";
 const SHELL = ["./", "index.html", "manifest.webmanifest", "icon-512.png"];
 self.addEventListener("install", e => {
   /* cache:"reload" salta anche la cache HTTP di GitHub Pages (circa 10 minuti) */
@@ -19,7 +19,7 @@ self.addEventListener("fetch", e => {
   if (!own && u.hostname !== "cdnjs.cloudflare.com") return;
   if (own) {
     const net = fetch(r, { cache: "no-cache" }).then(res => {
-      if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); }
+      if (res.ok) { const cp = res.clone(), key = u.search ? new Request(u.origin + u.pathname) : r; caches.open(V).then(c => c.put(key, cp)); }   /* senza ?v=... (altrimenti la cache cresce a ogni aggiornamento) */
       return res;
     });
     const slow = new Promise((_, rej) => setTimeout(rej, 4000));     /* rete troppo lenta: si usa la copia salvata */
@@ -27,7 +27,7 @@ self.addEventListener("fetch", e => {
       caches.match(r, { ignoreSearch: true }).then(h => h || (r.mode === "navigate" ? caches.match("index.html") : net))));
   } else {
     e.respondWith(caches.match(r).then(h => h || fetch(r).then(res => {
-      if (res.ok || res.type === "opaque") { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); }
+      if (res.ok) {   /* le librerie arrivano con crossorigin: mai salvare risposte opache (potrebbero essere errori) */ const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); }
       return res;
     })));
   }

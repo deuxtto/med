@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline' https://cdnjs.cloudflare.com; img-src 'self' data: blob: https://tile.openstreetmap.org https://cdnjs.cloudflare.com; font-src 'self' data: blob:; connect-src 'self' https://cdnjs.cloudflare.com https://nominatim.openstreetmap.org; worker-src 'self' blob:; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'">
 <title>Deuxttò</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" href="icon-512.png">
@@ -362,7 +363,7 @@ canvas{width:100%;height:auto;background:#fff;border:1px solid var(--bd);border-
 
 <script>
 const $=s=>document.querySelector(s);
-const VER="9";   /* versione mostrata nel menu del profilo: alzarla a ogni rilascio (e anche V in sw.js) */
+const VER="10";   /* versione mostrata nel menu del profilo: alzarla a ogni rilascio (e anche V in sw.js) */
 const IP={
 rod:'<path d="M12 2.2v19.6" stroke-width="1.7"/><path d="M17.00 4.90C16.73 4.91 15.97 4.93 15.40 4.95C14.83 4.97 14.17 4.97 13.60 5.05C13.03 5.12 12.50 5.28 12.00 5.40C11.50 5.53 11.04 5.67 10.60 5.80C10.16 5.93 9.72 6.07 9.36 6.20C9.01 6.33 8.68 6.47 8.45 6.60C8.22 6.73 8.04 6.87 7.96 7.00C7.88 7.13 7.88 7.27 7.96 7.40C8.04 7.53 8.22 7.67 8.45 7.80C8.68 7.93 9.01 8.07 9.36 8.20C9.72 8.33 10.16 8.47 10.60 8.60C11.04 8.73 11.53 8.87 12.00 9.00C12.47 9.13 12.96 9.27 13.40 9.40C13.84 9.53 14.28 9.67 14.64 9.80C14.99 9.93 15.32 10.07 15.55 10.20C15.78 10.33 15.96 10.47 16.04 10.60C16.12 10.73 16.12 10.87 16.04 11.00C15.96 11.13 15.78 11.27 15.55 11.40C15.32 11.53 14.99 11.67 14.64 11.80C14.28 11.93 13.84 12.07 13.40 12.20C12.96 12.33 12.47 12.47 12.00 12.60C11.53 12.73 11.04 12.87 10.60 13.00C10.16 13.13 9.72 13.27 9.36 13.40C9.01 13.53 8.68 13.67 8.45 13.80C8.22 13.93 8.04 14.07 7.96 14.20C7.88 14.33 7.88 14.47 7.96 14.60C8.04 14.73 8.22 14.87 8.45 15.00C8.68 15.13 9.01 15.27 9.36 15.40C9.72 15.53 10.16 15.67 10.60 15.80C11.04 15.93 11.53 16.07 12.00 16.20C12.47 16.33 12.96 16.47 13.40 16.60C13.84 16.73 14.28 16.87 14.64 17.00C14.99 17.13 15.32 17.27 15.55 17.40C15.78 17.53 15.96 17.67 16.04 17.80C16.12 17.93 16.12 18.07 16.04 18.20C15.96 18.33 15.78 18.47 15.55 18.60C15.32 18.73 14.99 18.87 14.64 19.00C14.28 19.13 13.84 19.27 13.40 19.40C12.96 19.53 12.47 19.67 12.00 19.80C11.53 19.93 11.04 20.07 10.60 20.20C10.16 20.33 9.72 20.47 9.36 20.60C9.01 20.73 8.60 20.93 8.45 21.00C8.30 21.07 8.45 21.00 8.45 21.00" stroke-width="1.7"/><ellipse cx="16.55" cy="4.95" rx="1.75" ry="1.2" transform="rotate(8 16.55 4.95)" style="fill:currentColor;stroke:none"/>',
 users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.4c2.2.7 3.5 2.6 3.5 5.6"/>',
@@ -401,10 +402,10 @@ const ic=n=>`<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${IP[n]||""}<
 document.querySelectorAll("[data-ic]").forEach(e=>e.innerHTML=ic(e.dataset.ic));
 /* finestre chiudibili: tasto X in alto a destra e tocco fuori */
 document.querySelectorAll(".mod.cl").forEach(m=>{const b=document.createElement("button");b.className="x";b.setAttribute("aria-label","Chiudi");b.innerHTML=ic("x");b.onclick=()=>show("#"+m.id,false);m.querySelector(".sheet").prepend(b);m.addEventListener("click",e=>{if(e.target===m)show("#"+m.id,false)})});
-const lib=u=>new Promise((res,rej)=>{const s=document.createElement("script");s.src=u;s.onload=res;s.onerror=rej;document.head.appendChild(s)});
+const lib=(u,sri)=>new Promise((res,rej)=>{const s=document.createElement("script");s.src=u;if(sri){s.integrity=sri;s.crossOrigin="anonymous"}s.onload=res;s.onerror=rej;document.head.appendChild(s)});
 let _x,_p;
-const needX=()=>window.XLSX?Promise.resolve():(_x=_x||lib("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"));
-const needP=()=>window.jspdf?Promise.resolve():(_p=_p||lib("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"));
+const needX=()=>window.XLSX?Promise.resolve():(_x=_x||lib("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js","sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw"));
+const needP=()=>window.jspdf?Promise.resolve():(_p=_p||lib("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js","sha384-JcnsjUPPylna1s1fvi1u12X5qjY5OL56iySh75FdtrwhO/SWXgMjoVqcKyIIWOLk"));
 const b64=u=>{let s="";for(let i=0;i<u.length;i+=8192)s+=String.fromCharCode.apply(null,u.subarray(i,i+8192));return btoa(s)};
 const unb=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
 async function dkey(pw,salt){const m=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveKey"]);return crypto.subtle.deriveKey({name:"PBKDF2",salt,iterations:200000,hash:"SHA-256"},m,{name:"AES-GCM",length:256},false,["encrypt","decrypt"])}
@@ -448,11 +449,23 @@ function banner(){const t=S.lastBackup,days=t?Math.floor((Date.now()-t)/864e5):n
    "utente" = chi entra (vede i propri pazienti); "dottore" = dottore di riferimento del paziente (non entra) */
 let S={patients:[],visits:[],users:[],doctors:[]},month=ym(new Date()),filter="todo",editId=null,sigPid=null,visId=null,dl=null;
 let giro=false,xs=new Set(),zset=new Set(),nset=new Set(),VL=[],cur=null;
-function migrate(o){o=o||{};o.patients=o.patients||[];o.visits=o.visits||[];
-  if(!o.users){const old=Array.isArray(o.doctors)?o.doctors:[];o.users=old.filter(d=>d&&d.salt!==undefined);o.doctors=old.filter(d=>d&&d.salt===undefined)}
-  o.doctors=o.doctors||[];
+/* tutto ciò che si legge (archivio, backup, cessioni) passa di qui: forma dei dati, id sicuri (finiscono negli attributi HTML), firme solo PNG */
+const IDOK=/^[\w-]{1,64}$/,SIGOK=/^data:image\/png;base64,[A-Za-z0-9+\/=]+$/,MONOK=/^\d{4}-(0[1-9]|1[0-2])$/;
+function migrate(o){o=o&&typeof o==="object"?o:{};const arr=a=>Array.isArray(a)?a.filter(x=>x&&typeof x==="object"):[];
+  const oldD=arr(o.doctors);o.patients=arr(o.patients);o.visits=arr(o.visits);
+  if(!Array.isArray(o.users)){o.users=oldD.filter(d=>d.salt!==undefined);o.doctors=oldD.filter(d=>d.salt===undefined)}
+  else{o.users=arr(o.users);o.doctors=oldD}
+  if(o.docs!==undefined)o.docs=arr(o.docs);
   o.patients.forEach(p=>{if(p.doc!==undefined){if(!p.own)p.own=p.doc;delete p.doc}});
-  o.visits.forEach(v=>{if(v.nota==="Chiamata senza risposta")v.nota="Irreperibile"});return o}
+  const idm=new Map(),fx=id=>{if(id==null||id==="")return id;id=String(id);if(IDOK.test(id))return id;if(!idm.has(id))idm.set(id,uid());return idm.get(id)};
+  o.patients.forEach(p=>{p.id=fx(p.id)||uid();p.own=fx(p.own);p.dr=fx(p.dr)});
+  o.doctors.forEach(d=>{d.id=fx(d.id)||uid();d.own=fx(d.own)});
+  o.users.forEach(u=>{u.id=fx(u.id)||uid()});
+  if(o.docs)o.docs.forEach(d=>{d.id=fx(d.id)||uid()});
+  o.visits=o.visits.filter(v=>MONOK.test(String(v.month)));
+  o.visits.forEach(v=>{v.id=fx(v.id)||uid();v.pid=fx(v.pid);if(v.sig!==undefined&&!(typeof v.sig==="string"&&SIGOK.test(v.sig)))delete v.sig;
+    if(v.nota==="Chiamata senza risposta")v.nota="Irreperibile"});
+  return o}
 const P=()=>S.patients.filter(p=>cur&&p.own===cur);
 const D=()=>S.doctors.filter(d=>d.own===cur);
 const drName=id=>(S.doctors.find(d=>d.id===id)||{}).nome||"";
@@ -477,9 +490,23 @@ function setBar(){const c=getComputedStyle(document.documentElement).getProperty
 document.querySelectorAll("#thL button").forEach(c=>c.onclick=()=>{TH.set(c.dataset.t==="auto"?null:c.dataset.t);applyTheme()});
 
 /* storage: IndexedDB */
-function idb(){return new Promise((res,rej)=>{const r=indexedDB.open("visite",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
-async function load(){try{navigator.storage.persist().catch(()=>{})}catch(e){}try{const db=await idb();const v=await new Promise((res,rej)=>{const q=db.transaction("kv").objectStore("kv").get("state");q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)});if(v&&v.patients)S=migrate(v)}catch(e){toast("Archivio locale non disponibile")}render()}
-async function save(){try{const db=await idb();await new Promise((res,rej)=>{const t=db.transaction("kv","readwrite");t.objectStore("kv").put(S,"state");t.oncomplete=res;t.onerror=()=>rej(t.error)});dirWrite()}catch(e){toast("Salvataggio non riuscito")}}
+let _db=null;
+function idb(){return _db||(_db=new Promise((res,rej)=>{const r=indexedDB.open("visite",1);r.onupgradeneeded=()=>r.result.createObjectStore("kv");
+  r.onsuccess=()=>{const d=r.result;d.onversionchange=d.onclose=()=>{try{d.close()}catch(e){}_db=null};res(d)};r.onerror=()=>{_db=null;rej(r.error)}}))}
+async function readState(){const db=await idb();return new Promise((res,rej)=>{const q=db.transaction("kv").objectStore("kv").get("state");q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})}
+/* se l'archivio non si legge NON si salva più nulla: altrimenti i dati veri verrebbero sovrascritti con uno stato vuoto */
+let LOADFAIL=false;
+async function load(){try{navigator.storage.persist().catch(()=>{})}catch(e){}
+  let v,ok=false;for(let i=0;i<3&&!ok;i++){try{v=await readState();ok=true}catch(e){_db=null;await new Promise(r=>setTimeout(r,300))}}
+  if(ok){if(v&&v.patients)S=migrate(v)}else{LOADFAIL=true;toast("Archivio locale non leggibile: chiudi e riapri l’app. Per sicurezza non salvo nulla")}
+  render()}
+/* i salvataggi vanno in fila (uno alla volta): due scritture insieme non si pestano i piedi, nemmeno nel file della cartella Lavoro */
+async function doSave(){if(LOADFAIL){toast("Archivio non letto: modifiche non salvate. Chiudi e riapri l’app");return}
+  try{const db=await idb();await new Promise((res,rej)=>{const t=db.transaction("kv","readwrite");t.objectStore("kv").put(S,"state");t.oncomplete=res;t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)})}
+  catch(e){_db=null;toast("Salvataggio non riuscito");return}
+  await dirWrite()}
+let _sq=Promise.resolve();
+function save(){const p=_sq.then(doSave);_sq=p.catch(()=>{});return p}
 
 /* elenco */
 const vis=(pid,m)=>S.visits.find(v=>v.pid===pid&&v.month===m);
@@ -623,6 +650,7 @@ const PKEYS=["nome","cognome","indirizzo","civico","cap","citta","zona","telefon
 async function addPatients(list){
   const drOf=n=>{n=(n||"").trim();if(!n)return null;let d=D().find(x=>x.nome.toLowerCase()===n.toLowerCase());if(!d){d={id:uid(),nome:n,own:cur};S.doctors.push(d)}return d.id};
   let n=0;list.forEach(o=>{const p={};PKEYS.forEach(k=>p[k]=String(o[k]||"").trim());
+    if(/^\d{1,4}$/.test(p.cap))p.cap=p.cap.padStart(5,"0");   /* Excel toglie lo zero davanti (00118 → 118) */
     if(!p.nome&&!p.cognome)return;
     if(P().some(x=>x.nome===p.nome&&x.cognome===p.cognome&&x.telefono===p.telefono))return;
     S.patients.push({id:uid(),...p,own:cur,dr:drOf(o.dottore)});n++});
@@ -631,10 +659,10 @@ const xObjRow=o=>[o.nome||"",o.cognome||"",o.indirizzo||"",o.civico||"",o.cap||"
 function pdfEmbedded(buf){const t=new TextDecoder("latin1").decode(buf),m=t.match(/DXDATA:([A-Za-z0-9+\/=]+)/);if(!m)return null;
   try{const u=Uint8Array.from(atob(m[1]),c=>c.charCodeAt(0)),o=JSON.parse(new TextDecoder().decode(u));return o&&o.dx&&Array.isArray(o.rows)?o.rows:null}catch(e){return null}}
 let _pj;
-const needPJ=()=>window.pdfjsLib?Promise.resolve():(_pj=_pj||lib("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js").then(async()=>{const u="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
-  try{pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(await(await fetch(u)).blob())}catch(e){pdfjsLib.GlobalWorkerOptions.workerSrc=u}}));
+const needPJ=()=>window.pdfjsLib?Promise.resolve():(_pj=_pj||lib("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js","sha384-/1qUCSGwTur9vjf/z9lmu/eCUYbpOTgSjmpbMQZ1/CtX2v/WcAIKqRv+U1DUCG6e").then(async()=>{const u="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  try{pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(await(await fetch(u,{integrity:"sha384-SnzOobpRMLXZ52iJvZm/C0fYw0OQemTXzTjIsdsfMcrCtCEe9qgzxTd3RSklO5x2"})).blob())}catch(e){pdfjsLib.GlobalWorkerOptions.workerSrc=u}}));
 /* legge il testo del PDF con le posizioni e lo raggruppa in righe di celle */
-async function pdfLines(buf){await needPJ();const doc=await pdfjsLib.getDocument({data:buf.slice(0)}).promise,lines=[];let chars=0;
+async function pdfLines(buf){await needPJ();const doc=await pdfjsLib.getDocument({data:buf.slice(0),isEvalSupported:false}).promise,lines=[];let chars=0;
   for(let pn=1;pn<=doc.numPages;pn++){const tc=await(await doc.getPage(pn)).getTextContent();
     const its=tc.items.filter(i=>i.str&&i.str.trim()).map(i=>({s:i.str.trim(),x:i.transform[4],y:i.transform[5],w:i.width||0,h:Math.abs(i.transform[3])||i.height||8}));
     chars+=its.reduce((a,i)=>a+i.s.length,0);
@@ -781,7 +809,7 @@ function showVisit(v){visId=v.id;const p=S.patients.find(x=>x.id===v.pid);if(!p)
   $("#visBody").innerHTML=`<div class="sm" style="margin-bottom:4px">${v.nv?"Non visitato":"Visita"} · ${new Date(v.date).toLocaleString("it-IT")}</div>`
     +(v.pas&&v.pad?kv("Pressione arteriosa",v.pas+"/"+v.pad+" mmHg"):"")+(v.spo2?kv("Saturazione",v.spo2+"%"):"")+(v.fc?kv("Frequenza cardiaca",v.fc+" bpm"):"")+(v.nota?kv("Note",v.nota):"")
     +(!(v.pas||v.spo2||v.fc||v.nota)?`<div class="sm">Nessun valore inserito.</div>`:"")
-    +(v.sig?`<img src="${v.sig}" alt="Firma" style="width:100%;background:#fff;border-radius:10px;margin-top:10px">`:"");
+    +(v.sig?`<img src="${esc(v.sig)}" alt="Firma" style="width:100%;background:#fff;border-radius:10px;margin-top:10px">`:"");
   $("#visEdit").textContent=v.nv?"Registra la visita":"Modifica valori";$("#visDel").textContent=v.nv?"Elimina la nota":"Annulla visita";show("#mVis")}
 $("#visEdit").onclick=()=>{const v=S.visits.find(x=>x.id===visId);if(!v)return;show("#mVis",false);if(v.nv)openVisit(v.pid,null,v.month);else openVisit(v.pid,v)};
 $("#visDel").onclick=async()=>{const v=S.visits.find(x=>x.id===visId);if(!v)return;S.visits=S.visits.filter(x=>x.id!==visId);await save();show("#mVis",false);render();
@@ -994,7 +1022,7 @@ $("#fs").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)re
 /* mappa dei pazienti: Leaflet + OpenStreetMap solo come sfondo visivo. UNA sola modalità (decisa dall'utente): a Nominatim vanno SOLO via (senza civico), CAP e città, mai nomi o altri dati.
    Pin numerati; dettagli e selezione stanno nel pannello dell'app (la selezione è la stessa del giro: xs). Posizioni trovate in S.geoc[chiave]={lat,lng}|0 */
 let _l,LMAP=null,LGRP=null,LME=null,PINS=[],MI=[],mapRun=0,MYPOS=null,MS={};
-const needL=()=>window.L?Promise.resolve():(_l=_l||new Promise((res,rej)=>{const c=document.createElement("link");c.rel="stylesheet";c.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";document.head.appendChild(c);lib("https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js").then(res,rej)}));
+const needL=()=>window.L?Promise.resolve():(_l=_l||new Promise((res,rej)=>{const c=document.createElement("link");c.rel="stylesheet";c.href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css";c.integrity="sha384-c6Rcwz4e4CITMbu/NBmnNS8yN2sC3cUElMEMfP3vqqKFp7GOYaaBBCqmaWBjmkjb";c.crossOrigin="anonymous";document.head.appendChild(c);lib("https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js","sha384-NElt3Op+9NBMCYaef5HxeJmU4Xeard/Lku8ek6hoPTvYkQPh3zLIrJP7KiRocsxO").then(res,rej)}));
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const km=(a,b)=>{const t=x=>x*Math.PI/180,dl=t(b[0]-a[0]),dn=t(b[1]-a[1]),h=Math.sin(dl/2)**2+Math.cos(t(a[0]))*Math.cos(t(b[0]))*Math.sin(dn/2)**2;return 12742*Math.asin(Math.sqrt(h))};
 const kmTxt=d=>d.toFixed(1).replace(".",",")+" km";
@@ -1083,7 +1111,7 @@ async function dirInit(){if(!FSA)return;try{dirH=(await kvGet("dir"))||null;if(d
 async function folderSave(sub,name,data){if(!dirH||!dirOk)return false;
   try{const d=sub?await dirH.getDirectoryHandle(sub,{create:true}):dirH,w=await(await d.getFileHandle(name,{create:true})).createWritable();await w.write(data);await w.close();return true}
   catch(e){dirOk=false;fInfo();return false}}
-const dirWrite=()=>folderSave("","deuxtto-dati.json",JSON.stringify(S));
+const dirWrite=async()=>{if(LOADFAIL)return false;const was=dirOk,ok=await folderSave("","deuxtto-dati.json",JSON.stringify(S));if(!ok&&was&&!dirOk)toast("Cartella Lavoro non raggiungibile: riattivala da Dati e backup");return ok};
 function fInfo(){$("#fInfo").textContent=!FSA?"Su telefono il browser non permette una cartella fissa: con «Salva backup» scegli tu dove mettere il file (File, Drive, Mail).":!dirH?"Nessuna cartella scelta: i dati stanno solo nel browser.":dirOk?"Cartella «"+dirH.name+"»: salvataggio automatico attivo (dati sempre aggiornati; backup, cessioni e PDF nelle sottocartelle).":"Cartella «"+dirH.name+"»: tocca il pulsante per riattivarla.";
   $("#bFold").innerHTML=ic("folder")+(FSA?(dirH&&!dirOk?"Riattiva la cartella":"Scegli la cartella dei dati"):"Dove salvare i dati")}
 $("#bFold").onclick=async()=>{
@@ -1110,6 +1138,12 @@ function mergeData(o){
   const vs=new Set(S.visits.map(v=>v.id));(o.visits||[]).forEach(v=>{if(!vs.has(v.id)){S.visits.push(v);b++}});return[a,b]}
 
 load().then(()=>{dirInit();gate()});
+/* blocco automatico: dopo LOCK_MIN minuti senza toccare l'app (anche se è rimasta in background) si torna alla schermata di accesso */
+const LOCK_MIN=10;let lastAct=Date.now();
+function lockApp(){if(!cur)return;[...MOD].forEach(id=>show(id,false));show("#mUser",false);cur=null;giro=false;xs.clear();zset.clear();nset.clear();$("#q").value="";render();gate();toast("App bloccata per inattività")}
+["pointerdown","keydown","touchstart","scroll"].forEach(t=>addEventListener(t,()=>{lastAct=Date.now()},{passive:true,capture:true}));
+const chkLock=()=>{if(cur&&Date.now()-lastAct>LOCK_MIN*6e4)lockApp()};
+setInterval(chkLock,30000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)chkLock()});
 $("#ver").textContent="v"+VER;
 /* aggiornamento dell'app: controlla quando l'app torna in primo piano (su iPhone resta in memoria) e avvisa quando c'è una versione nuova */
 const reloadFresh=()=>location.replace(location.pathname+"?v="+Date.now());
