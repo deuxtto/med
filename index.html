@@ -66,7 +66,9 @@ header{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);pad
 
 /* strumenti sopra l'elenco */
 .mon{margin:10px 0 8px}.mon b{flex:1;text-align:center;text-transform:capitalize}
-.mon button{min-width:44px;padding:0}.mon #monLbl{flex:1;text-transform:capitalize;font-weight:700;border-color:transparent;background:none}
+.mon button{min-width:44px;padding:0}
+.sheet h2.msep{border-top:1px solid var(--bd);margin-top:20px;padding-top:16px}
+.pit{border-collapse:collapse;font-size:12px}.pit th,.pit td{border:1px solid var(--bd);padding:4px 6px;text-align:left;white-space:nowrap}.pit select{width:auto;max-width:140px;font-size:12px;min-height:36px}.mon #monLbl{flex:1;text-transform:capitalize;font-weight:700;border-color:transparent;background:none}
 .mgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.mgrid .chip{flex:none;text-transform:capitalize}.mgrid .chip.cur:not(.on){border-color:var(--ac);color:var(--ac)}
 .chips{display:flex;gap:6px;margin:8px 0}
 .chip{flex:1;text-align:center;padding:7px;font-size:14px;min-height:44px}
@@ -204,7 +206,7 @@ canvas{width:100%;height:auto;background:#fff;border:1px solid var(--bd);border-
 <div id="upd" hidden><span>È pronta una versione nuova</span><button id="updBtn" class="p">Aggiorna</button></div>
 <div id="toast"></div>
 <div class="gbar" id="gbar"></div>
-<input type="file" id="fx" accept=".xlsx,.xls,.csv" hidden><input type="file" id="fs" accept=".json,application/json" hidden><input type="file" id="fj" accept=".json,application/json" hidden>
+<input type="file" id="fx" accept=".xlsx,.xls,.csv,.pdf,application/pdf" hidden><input type="file" id="fs" accept=".json,application/json" hidden><input type="file" id="fj" accept=".json,application/json" hidden>
 
 <div class="mod" id="mPt"><div class="sheet">
   <h2 id="ptTitle">Paziente</h2>
@@ -268,14 +270,26 @@ canvas{width:100%;height:auto;background:#fff;border:1px solid var(--bd);border-
 <div class="mod cl" id="mAdd"><div class="sheet">
   <h2>Aggiungi</h2>
   <div class="ml">
-    <button id="aPt"><span data-ic="plus"></span>Nuovo paziente</button>
-    <button id="aDr"><span data-ic="user"></span>Dottori di riferimento</button>
-    <button id="aXls"><span data-ic="table"></span>Importa da Excel / CSV</button>
-    <button id="aRec"><span data-ic="download"></span>Ricevi pazienti da un collega</button>
-    <button id="aExp"><span data-ic="upload"></span>Esporta i pazienti in Excel</button>
+    <button id="aPt"><span data-ic="plus"></span>Paziente</button>
+    <button id="aDr"><span data-ic="user"></span>Dottore di riferimento</button>
+  </div>
+  <h2 class="msep">Importa ed esporta</h2>
+  <div class="ml">
+    <button id="aImp"><span data-ic="download"></span>Importa pazienti (Excel, CSV o PDF)</button>
+    <button id="aRec"><span data-ic="swap"></span>Ricevi pazienti da un collega</button>
+    <button id="aExpX"><span data-ic="upload"></span>Esporta in Excel</button>
+    <button id="aExpP"><span data-ic="file"></span>Esporta in PDF</button>
     <button id="aTpl"><span data-ic="table"></span>Scarica il modello Excel</button>
   </div>
-  <p class="sm">Excel: colonne <i>Nome, Cognome, Indirizzo, Civico, CAP, Città, Zona, Telefono, Dottore</i> nella prima riga. Il modello scaricato le ha già tutte; anche l’esportazione, quindi si può reimportare.</p>
+  <p class="sm">L’esportazione riguarda tutti i pazienti, oppure quelli selezionati nel giro. I file esportati si possono reimportare; il modello Excel ha già le colonne giuste.</p>
+</div></div>
+
+<div class="mod cl" id="mPimp"><div class="sheet">
+  <h2>Importa dal PDF</h2><div class="sm" id="piInfo"></div>
+  <div class="note" id="piWarn" style="display:none;margin-top:8px"></div>
+  <div id="piTab" style="overflow:auto;max-height:46vh;margin-top:8px"></div>
+  <p class="sm">Sopra ogni colonna scegli cosa contiene, oppure «Ignora».</p>
+  <div class="btns"><button id="piXls"><span data-ic="table"></span>Scarica come Excel</button><button id="piOk" class="p"></button></div>
 </div></div>
 
 <div class="mod cl" id="mMap"><div class="sheet">
@@ -348,7 +362,7 @@ canvas{width:100%;height:auto;background:#fff;border:1px solid var(--bd);border-
 
 <script>
 const $=s=>document.querySelector(s);
-const VER="8";   /* versione mostrata nel menu del profilo: alzarla a ogni rilascio (e anche V in sw.js) */
+const VER="9";   /* versione mostrata nel menu del profilo: alzarla a ogni rilascio (e anche V in sw.js) */
 const IP={
 rod:'<path d="M12 2.2v19.6" stroke-width="1.7"/><path d="M17.00 4.90C16.73 4.91 15.97 4.93 15.40 4.95C14.83 4.97 14.17 4.97 13.60 5.05C13.03 5.12 12.50 5.28 12.00 5.40C11.50 5.53 11.04 5.67 10.60 5.80C10.16 5.93 9.72 6.07 9.36 6.20C9.01 6.33 8.68 6.47 8.45 6.60C8.22 6.73 8.04 6.87 7.96 7.00C7.88 7.13 7.88 7.27 7.96 7.40C8.04 7.53 8.22 7.67 8.45 7.80C8.68 7.93 9.01 8.07 9.36 8.20C9.72 8.33 10.16 8.47 10.60 8.60C11.04 8.73 11.53 8.87 12.00 9.00C12.47 9.13 12.96 9.27 13.40 9.40C13.84 9.53 14.28 9.67 14.64 9.80C14.99 9.93 15.32 10.07 15.55 10.20C15.78 10.33 15.96 10.47 16.04 10.60C16.12 10.73 16.12 10.87 16.04 11.00C15.96 11.13 15.78 11.27 15.55 11.40C15.32 11.53 14.99 11.67 14.64 11.80C14.28 11.93 13.84 12.07 13.40 12.20C12.96 12.33 12.47 12.47 12.00 12.60C11.53 12.73 11.04 12.87 10.60 13.00C10.16 13.13 9.72 13.27 9.36 13.40C9.01 13.53 8.68 13.67 8.45 13.80C8.22 13.93 8.04 14.07 7.96 14.20C7.88 14.33 7.88 14.47 7.96 14.60C8.04 14.73 8.22 14.87 8.45 15.00C8.68 15.13 9.01 15.27 9.36 15.40C9.72 15.53 10.16 15.67 10.60 15.80C11.04 15.93 11.53 16.07 12.00 16.20C12.47 16.33 12.96 16.47 13.40 16.60C13.84 16.73 14.28 16.87 14.64 17.00C14.99 17.13 15.32 17.27 15.55 17.40C15.78 17.53 15.96 17.67 16.04 17.80C16.12 17.93 16.12 18.07 16.04 18.20C15.96 18.33 15.78 18.47 15.55 18.60C15.32 18.73 14.99 18.87 14.64 19.00C14.28 19.13 13.84 19.27 13.40 19.40C12.96 19.53 12.47 19.67 12.00 19.80C11.53 19.93 11.04 20.07 10.60 20.20C10.16 20.33 9.72 20.47 9.36 20.60C9.01 20.73 8.60 20.93 8.45 21.00C8.30 21.07 8.45 21.00 8.45 21.00" stroke-width="1.7"/><ellipse cx="16.55" cy="4.95" rx="1.75" ry="1.2" transform="rotate(8 16.55 4.95)" style="fill:currentColor;stroke:none"/>',
 users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.4c2.2.7 3.5 2.6 3.5 5.6"/>',
@@ -503,7 +517,7 @@ function gbar(){const b=$("#gbar");b.style.display=giro?"block":"none";document.
     if(i>0)u+="&amp;origin="+mk(st[i-1]);
     if(w.length)u+="&amp;waypoints="+w.map(mk).join("%7C");
     links+=`<a class="act" href="${u}" target="_blank" rel="noopener">${ic("route")}${st.length>10?"Percorso "+(i/10+1)+" ("+c.length+")":"Apri percorso ("+c.length+(c.length===1?" tappa)":" tappe)")}</a>`}
-  b.innerHTML=`<div class="row" style="margin-bottom:8px"><b style="flex:1">${ch.length} di ${VL.length} selezionati</b><button id="gAll">Tutti</button><button id="gNone">Nessuno</button></div>`+(skipped?`<div class="sm" style="margin-bottom:6px">${skipped} senza indirizzo: esclusi dal percorso</div>`:"")+(ch.length?`<div class="acts" style="flex-wrap:wrap;margin:0">${links}<button id="gCede" class="act alt">${ic("swap")}Cedi</button><button id="gXls" class="act alt">${ic("table")}Excel</button></div>`:`<div class="sm">Tocca i pazienti per selezionarli.</div>`)}
+  b.innerHTML=`<div class="row" style="margin-bottom:8px"><b style="flex:1">${ch.length} di ${VL.length} selezionati</b><button id="gAll">Tutti</button><button id="gNone">Nessuno</button></div>`+(skipped?`<div class="sm" style="margin-bottom:6px">${skipped} senza indirizzo: esclusi dal percorso</div>`:"")+(ch.length?`<div class="acts" style="flex-wrap:wrap;margin:0">${links}<button id="gCede" class="act alt">${ic("swap")}Cedi</button><button id="gXls" class="act alt">${ic("table")}Excel</button><button id="gPdf" class="act alt">${ic("file")}PDF</button></div>`:`<div class="sm">Tocca i pazienti per selezionarli.</div>`)}
 function render(){
   applyTheme();
   const L=results();VL=L;fchips();$("#monLbl").textContent=monLabel(month);banner();gbar();
@@ -538,7 +552,8 @@ $("#gbar").onclick=e=>{
   if(e.target.closest("#gAll")){xs.clear();render()}
   else if(e.target.closest("#gNone")){VL.forEach(p=>xs.add(p.id));render()}
   else if(e.target.closest("#gCede"))cedi(VL.filter(p=>!xs.has(p.id)).map(p=>p.id));
-  else if(e.target.closest("#gXls"))exportPatients(VL.filter(p=>!xs.has(p.id)))};
+  else if(e.target.closest("#gXls"))exportPatients(VL.filter(p=>!xs.has(p.id)));
+  else if(e.target.closest("#gPdf"))exportPatientsPdf(VL.filter(p=>!xs.has(p.id)))};
 $("#q").oninput=render;
 document.querySelectorAll("#st .chip").forEach(c=>c.onclick=()=>{filter=c.dataset.f;render()});
 function shift(n){const[y,m]=month.split("-").map(Number);month=ym(new Date(y,m-1+n,1));render()}
@@ -569,7 +584,7 @@ $("#fch").onclick=e=>{const b=e.target.closest("[data-x]");if(b){(b.dataset.x===
 $("#add").onclick=()=>show("#mAdd");
 $("#aPt").onclick=()=>{show("#mAdd",false);openPt()};
 $("#aDr").onclick=()=>{show("#mAdd",false);docsList();show("#mDocs")};
-$("#aXls").onclick=()=>{show("#mAdd",false);$("#fx").click()};
+$("#aImp").onclick=()=>{show("#mAdd",false);$("#fx").click()};
 $("#aRec").onclick=()=>{show("#mAdd",false);$("#fs").click()};
 /* esporta in Excel: stesse colonne dell'importazione (così il file si può reimportare) */
 const XCOLS=["Nome","Cognome","Indirizzo","Civico","CAP","Città","Zona","Telefono","Dottore"];
@@ -577,14 +592,103 @@ const XW=[16,18,28,8,8,18,16,16,22];
 async function xlsDownload(name,rows,withHelp){try{await needX();
   const ws=XLSX.utils.aoa_to_sheet([XCOLS,...rows]);ws["!cols"]=XW.map(w=>({wch:w}));ws["!freeze"]={xSplit:0,ySplit:1};
   const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,ws,"Pazienti");
-  if(withHelp){const h=XLSX.utils.aoa_to_sheet([["Come compilare il modello"],["Compila il foglio «Pazienti»: una riga per paziente, senza cambiare i titoli delle colonne nella prima riga."],["Obbligatori: Nome oppure Cognome. Gli altri campi sono facoltativi."],["Indirizzo: solo la via (es. Via Roma); il numero va in Civico. Città e CAP servono alla mappa."],["Zona: serve per filtrare l’elenco. Dottore: dottore di riferimento (se non esiste viene creato)."],["I pazienti già presenti (stesso nome, cognome e telefono) non vengono duplicati."],["Poi in Deuxttò: + › Importa da Excel / CSV."]]);h["!cols"]=[{wch:100}];XLSX.utils.book_append_sheet(wb,h,"Istruzioni")}
+  if(withHelp){const h=XLSX.utils.aoa_to_sheet([["Come compilare il modello"],["Compila il foglio «Pazienti»: una riga per paziente, senza cambiare i titoli delle colonne nella prima riga."],["Obbligatori: Nome oppure Cognome. Gli altri campi sono facoltativi."],["Indirizzo: solo la via (es. Via Roma); il numero va in Civico. Città e CAP servono alla mappa."],["Zona: serve per filtrare l’elenco. Dottore: dottore di riferimento (se non esiste viene creato)."],["I pazienti già presenti (stesso nome, cognome e telefono) non vengono duplicati."],["Poi in Deuxttò: + › Importa pazienti."]]);h["!cols"]=[{wch:100}];XLSX.utils.book_append_sheet(wb,h,"Istruzioni")}
   const out=XLSX.write(wb,{bookType:"xlsx",type:"array"});
   return await saveFile(name,out,"application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")}catch(e){toast("Esportazione non riuscita");return false}}
 const xRow=p=>[p.nome||"",p.cognome||"",p.indirizzo||"",p.civico||"",p.cap||"",p.citta||"",p.zona||"",p.telefono||"",(p.dr&&drName(p.dr))||""];
 const xStamp=()=>new Date().toISOString().slice(0,10);
 function exportPatients(list){const l=[...list].sort(byName);if(!l.length){toast("Nessun paziente da esportare");return}xlsDownload("deuxtto-pazienti-"+xStamp()+".xlsx",l.map(xRow))}
-$("#aExp").onclick=()=>{show("#mAdd",false);exportPatients(P())};
+$("#aExpX").onclick=()=>{show("#mAdd",false);exportPatients(P())};
+$("#aExpP").onclick=()=>{show("#mAdd",false);exportPatientsPdf(P())};
 $("#aTpl").onclick=()=>{show("#mAdd",false);xlsDownload("deuxtto-modello-pazienti.xlsx",[],true)};
+/* esporta in PDF: tabella con gli stessi titoli di Excel; i dati sono anche scritti (base64) nelle proprietà del PDF, così l'importazione di un PDF di Deuxttò è esatta */
+async function exportPatientsPdf(list){const l=[...list].sort(byName);if(!l.length){toast("Nessun paziente da esportare");return}
+  if(!await ask("Esporta in PDF","Il PDF non è cifrato e contiene nomi, indirizzi e telefoni: conservalo con cura.",{ok:"Esporta"}))return;
+  try{await needP();const{jsPDF}=window.jspdf,d=new jsPDF({unit:"mm",format:"a4",orientation:"landscape"});
+    const W=[28,32,52,14,16,32,28,30,45],X=[];let x=10;W.forEach(w=>{X.push(x);x+=w});const rows=l.map(xRow);
+    const head=()=>{d.setFont(undefined,"normal");d.setFontSize(8);d.setTextColor(110);d.text("Deuxttò · Elenco pazienti · "+new Date().toLocaleDateString("it-IT")+" · "+rows.length+(rows.length===1?" paziente":" pazienti"),10,9);d.setTextColor(0);
+      d.setFont(undefined,"bold");d.setFontSize(9);XCOLS.forEach((c,i)=>d.text(c,X[i],16));d.setDrawColor(120);d.line(10,18,287,18);d.setFont(undefined,"normal");d.setFontSize(8)};
+    head();let y=24;
+    rows.forEach(r=>{const cells=r.map((v,i)=>d.splitTextToSize(String(v),W[i]-2)),h=Math.max(...cells.map(c=>c.length))*3.6+2.4;
+      if(y+h>200){d.addPage();head();y=24}
+      cells.forEach((c,i)=>d.text(c,X[i],y));y+=h;d.setDrawColor(225);d.line(10,y-3.4,287,y-3.4)});
+    d.setProperties({title:"Deuxttò - Elenco pazienti",subject:"Elenco pazienti ("+rows.length+")",keywords:"DXDATA:"+b64(new TextEncoder().encode(JSON.stringify({dx:1,rows})))});
+    await saveFile("deuxtto-pazienti-"+xStamp()+".pdf",d.output("arraybuffer"),"application/pdf")}catch(e){toast("Esportazione non riuscita")}}
+
+/* importazione: un solo punto per Excel, CSV e PDF */
+const PF=[["","Ignora"],["nome","Nome"],["cognome","Cognome"],["nc","Nome e cognome"],["cn","Cognome e nome"],["indirizzo","Indirizzo"],["civico","Civico"],["cap","CAP"],["citta","Città"],["zona","Zona"],["telefono","Telefono"],["dottore","Dottore"]];
+const HSYN={nome:["nome"],cognome:["cognome"],nc:["nome e cognome","nome cognome","paziente","assistito","nominativo"],cn:["cognome e nome","cognome nome"],indirizzo:["indirizzo","via"],civico:["civico","n.","n°","nr","num"],cap:["cap"],citta:["città","citta","comune","località","localita"],zona:["zona","quartiere"],telefono:["telefono","tel","tel.","cellulare","recapito"],dottore:["dottore","medico","medico di base","dottore di riferimento"]};
+const hField=t=>{t=String(t).toLowerCase().replace(/\s+/g," ").trim();for(const k in HSYN)if(HSYN[k].includes(t))return k;return ""};
+const PKEYS=["nome","cognome","indirizzo","civico","cap","citta","zona","telefono"];
+async function addPatients(list){
+  const drOf=n=>{n=(n||"").trim();if(!n)return null;let d=D().find(x=>x.nome.toLowerCase()===n.toLowerCase());if(!d){d={id:uid(),nome:n,own:cur};S.doctors.push(d)}return d.id};
+  let n=0;list.forEach(o=>{const p={};PKEYS.forEach(k=>p[k]=String(o[k]||"").trim());
+    if(!p.nome&&!p.cognome)return;
+    if(P().some(x=>x.nome===p.nome&&x.cognome===p.cognome&&x.telefono===p.telefono))return;
+    S.patients.push({id:uid(),...p,own:cur,dr:drOf(o.dottore)});n++});
+  await save();render();toast(n+" pazienti importati")}
+const xObjRow=o=>[o.nome||"",o.cognome||"",o.indirizzo||"",o.civico||"",o.cap||"",o.citta||"",o.zona||"",o.telefono||"",o.dottore||""];
+function pdfEmbedded(buf){const t=new TextDecoder("latin1").decode(buf),m=t.match(/DXDATA:([A-Za-z0-9+\/=]+)/);if(!m)return null;
+  try{const u=Uint8Array.from(atob(m[1]),c=>c.charCodeAt(0)),o=JSON.parse(new TextDecoder().decode(u));return o&&o.dx&&Array.isArray(o.rows)?o.rows:null}catch(e){return null}}
+let _pj;
+const needPJ=()=>window.pdfjsLib?Promise.resolve():(_pj=_pj||lib("https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js").then(async()=>{const u="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+  try{pdfjsLib.GlobalWorkerOptions.workerSrc=URL.createObjectURL(await(await fetch(u)).blob())}catch(e){pdfjsLib.GlobalWorkerOptions.workerSrc=u}}));
+/* legge il testo del PDF con le posizioni e lo raggruppa in righe di celle */
+async function pdfLines(buf){await needPJ();const doc=await pdfjsLib.getDocument({data:buf.slice(0)}).promise,lines=[];let chars=0;
+  for(let pn=1;pn<=doc.numPages;pn++){const tc=await(await doc.getPage(pn)).getTextContent();
+    const its=tc.items.filter(i=>i.str&&i.str.trim()).map(i=>({s:i.str.trim(),x:i.transform[4],y:i.transform[5],w:i.width||0,h:Math.abs(i.transform[3])||i.height||8}));
+    chars+=its.reduce((a,i)=>a+i.s.length,0);
+    const pl=[];its.sort((a,b)=>b.y-a.y||a.x-b.x).forEach(i=>{const L=pl.find(l=>Math.abs(l.y-i.y)<=Math.max(2,i.h*.35));if(L)L.it.push(i);else pl.push({y:i.y,it:[i]})});
+    pl.sort((a,b)=>b.y-a.y).forEach(L=>{L.it.sort((a,b)=>a.x-b.x);const cells=[];
+      L.it.forEach(i=>{const c=cells[cells.length-1];if(c&&i.x-(c.x+c.w)<i.h*.6){c.s+=" "+i.s;c.w=i.x+i.w-c.x}else cells.push({s:i.s,x:i.x,w:i.w})});lines.push({cells})})}
+  return{lines,chars}}
+/* trova le colonne (dai titoli, oppure dalle posizioni del testo) e costruisce le righe */
+function pdfTable(lines){
+  const skip=l=>l.cells.length===1&&/^(pag(ina)?\.?\s*)?\d+(\s*(\/|di)\s*\d+)?$/i.test(l.cells[0].s);
+  const isHdr=l=>new Set(l.cells.map(c=>hField(c.s)).filter(Boolean)).size>=3;
+  const hi=lines.findIndex(isHdr),hdr=hi>=0;let anchors;
+  if(hdr)anchors=lines[hi].cells.map(c=>({x:c.x,f:hField(c.s)}));
+  else{const xs=[];lines.forEach(l=>l.cells.forEach(c=>xs.push(c.x)));xs.sort((a,b)=>a-b);const cl=[];
+    xs.forEach(x=>{const c=cl[cl.length-1];if(c&&x-c.max<6){c.max=x;c.n++}else cl.push({x,max:x,n:1})});
+    anchors=cl.filter(c=>c.n>=Math.max(3,lines.length*.3)).map(c=>({x:c.x,f:""}))}
+  const nameCols=anchors.map((a,j)=>["nome","cognome","nc","cn"].includes(a.f)?j:-1).filter(j=>j>=0),rows=[];
+  for(let i=hdr?hi+1:0;i<lines.length;i++){const l=lines[i];if(!anchors.length||skip(l)||(hdr&&isHdr(l)))continue;
+    const r=anchors.map(()=>"");
+    l.cells.forEach(c=>{let k=0,b=1e9;anchors.forEach((a,j)=>{const dd=Math.abs(a.x-c.x);if(dd<b){b=dd;k=j}});r[k]=(r[k]?r[k]+" ":"")+c.s});
+    if(rows.length&&nameCols.length&&!nameCols.some(j=>r[j])){const q=rows[rows.length-1];r.forEach((v,j)=>{if(v)q[j]=(q[j]?q[j]+" ":"")+v})}   /* riga senza nome = continuazione (testo andato a capo) */
+    else rows.push(r)}
+  return{anchors,rows,hdr}}
+let PI=null;
+function piPatients(){const F=PI.fields,out=[];
+  PI.rows.forEach(r=>{const o={},put=(k,v)=>{v=(v||"").trim();if(v)o[k]=o[k]?o[k]+" "+v:v};
+    r.forEach((c,j)=>{const f=F[j];if(!f||!c)return;
+      if(f==="nc"||f==="cn"){const t=c.trim().split(/\s+/);if(t.length<2){put("cognome",c);return}
+        if(f==="nc"){put("cognome",t.pop());put("nome",t.join(" "))}else{put("cognome",t.shift());put("nome",t.join(" "))}}
+      else put(f,c)});
+    if(!F.includes("civico")&&o.indirizzo){const m=o.indirizzo.match(/^(.*?\D)[,\s]+(\d+\s?[A-Za-z]?(?:\/\w+)?)$/);if(m){o.indirizzo=m[1].trim();o.civico=m[2]}}
+    if(o.nome||o.cognome)out.push(o)});return out}
+function piDraw(){const F=PI.fields,pat=piPatients(),tot=PI.rows.length,bad=tot-pat.length;
+  const opts=f=>PF.map(([v,l])=>`<option value="${v}"${v===f?" selected":""}>${l}</option>`).join("");
+  $("#piTab").innerHTML=`<table class="pit"><thead><tr>${F.map((f,j)=>`<th><select data-j="${j}" aria-label="Contenuto della colonna ${j+1}">${opts(f)}</select></th>`).join("")}</tr></thead><tbody>${PI.rows.slice(0,8).map(r=>`<tr>${r.map(c=>`<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  $("#piInfo").textContent=tot+(tot===1?" riga letta":" righe lette")+" · "+pat.length+(pat.length===1?" paziente":" pazienti")+" da importare"+(tot>8?" · anteprima delle prime 8 righe":"");
+  const w=[];
+  if(!PI.hdr)w.push("Non ho trovato i titoli delle colonne: controlla che ogni colonna sia assegnata bene.");
+  if(PI.anchors.length<3)w.push("Ho trovato poche colonne: il PDF potrebbe non essere una tabella.");
+  if(!F.some(f=>["nome","cognome","nc","cn"].includes(f)))w.push("Indica quale colonna contiene il nome o il cognome.");
+  else if(tot&&bad/tot>.1)w.push("Lettura poco affidabile: "+bad+" righe su "+tot+" senza nome o cognome. Controlla prima di importare.");
+  if(!tot)w.push("Non ho trovato pazienti in questo PDF.");
+  $("#piWarn").style.display=w.length?"":"none";$("#piWarn").innerHTML=w.map(t=>`<p>${esc(t)}</p>`).join("");
+  $("#piOk").textContent="Importa "+pat.length+(pat.length===1?" paziente":" pazienti");$("#piOk").disabled=!pat.length;$("#piXls").disabled=!pat.length}
+$("#piTab").onchange=e=>{const s=e.target.closest("select[data-j]");if(!s||!PI)return;PI.fields[+s.dataset.j]=s.value;piDraw()};
+$("#piOk").onclick=async()=>{if(!PI)return;const l=piPatients();show("#mPimp",false);await addPatients(l)};
+$("#piXls").onclick=()=>{if(PI)xlsDownload("deuxtto-da-pdf.xlsx",piPatients().map(xObjRow))};
+async function importPdf(f){try{const buf=await f.arrayBuffer(),emb=pdfEmbedded(buf);
+    if(emb){const l=emb.map(r=>({nome:r[0],cognome:r[1],indirizzo:r[2],civico:r[3],cap:r[4],citta:r[5],zona:r[6],telefono:r[7],dottore:r[8]}));
+      if(await ask("Importa dal PDF","Trovati "+l.length+(l.length===1?" paziente":" pazienti")+" nel PDF di Deuxttò. Importarli?",{ok:"Importa"}))await addPatients(l);return}
+    toast("Lettura del PDF in corso");const{lines,chars}=await pdfLines(buf);
+    if(chars<10){await ask("PDF non leggibile","Questo PDF non contiene testo leggibile: forse è una scansione o una foto. Prova con un PDF creato da un programma (Excel, Word) o da Deuxttò.",{ok:"OK"});return}
+    PI=pdfTable(lines);PI.fields=PI.anchors.map(a=>a.f);piDraw();show("#mPimp")}catch(e){_pj=null;toast("Impossibile leggere il PDF")}}
+
 
 /* dottori di riferimento */
 async function newDoctor(){const n=await ask("Nuovo dottore","Nome e cognome del dottore di riferimento",{input:true,text:true,ok:"Aggiungi"});if(!n||!n.trim())return null;
@@ -700,14 +804,10 @@ $("#fj").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)re
   try{const o=await readFile(f,"Inserisci la password del backup.");if(!o)return;if(!o.patients.length&&!o.users.length)throw 0;
     const[a,b]=mergeData(o);await save();render();if(!cur)gate();toast(`Uniti: ${a} pazienti, ${b} visite`)}catch(err){toast("File JSON non valido")}};
 $("#fx").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
+  if(/\.pdf$/i.test(f.name)||f.type==="application/pdf"){importPdf(f);return}
   try{await needX();const wb=XLSX.read(await f.arrayBuffer());const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:""});
     const g=(r,k)=>{const key=Object.keys(r).find(x=>x.trim().toLowerCase()===k);return key?String(r[key]).trim():""};
-    const drOf=n=>{n=(n||"").trim();if(!n)return null;let d=D().find(x=>x.nome.toLowerCase()===n.toLowerCase());if(!d){d={id:uid(),nome:n,own:cur};S.doctors.push(d)}return d.id};
-    let n=0;rows.forEach(r=>{const p={nome:g(r,"nome"),cognome:g(r,"cognome"),indirizzo:g(r,"indirizzo"),civico:g(r,"civico"),cap:g(r,"cap"),citta:g(r,"città")||g(r,"citta")||g(r,"comune"),zona:g(r,"zona")||g(r,"quartiere"),telefono:g(r,"telefono")};
-      if(!p.nome&&!p.cognome)return;
-      if(P().some(x=>x.nome===p.nome&&x.cognome===p.cognome&&x.telefono===p.telefono))return;
-      S.patients.push({id:uid(),...p,own:cur,dr:drOf(g(r,"dottore")||g(r,"medico"))});n++});
-    await save();render();toast(n+" pazienti importati")}catch(err){toast("Impossibile leggere il file")}};
+    await addPatients(rows.map(r=>({nome:g(r,"nome"),cognome:g(r,"cognome"),indirizzo:g(r,"indirizzo"),civico:g(r,"civico"),cap:g(r,"cap"),citta:g(r,"città")||g(r,"citta")||g(r,"comune"),zona:g(r,"zona")||g(r,"quartiere"),telefono:g(r,"telefono"),dottore:g(r,"dottore")||g(r,"medico")})))}catch(err){toast("Impossibile leggere il file")}};
 /* PDF del mese: uno per ogni dottore di riferimento (ogni dottore riceve solo i suoi pazienti) */
 const drLabel=n=>/^dott/i.test(n)?n:"Dott. "+n;
 function pdfGroups(){const g=new Map();
