@@ -119,6 +119,8 @@ html,body{overflow-x:hidden}body{overscroll-behavior-y:contain;-webkit-tap-highl
 .mi .ck,.mi .ck.on{margin:0}
 .mt{flex:1;min-width:0;display:flex;gap:10px;align-items:center;cursor:pointer;min-height:44px}
 .mt .mtx{min-width:0}.mt b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.mt .sm{display:block}
+.pt .num{background:var(--ac);color:var(--acx)}
+.pt.hl{outline:3px solid var(--ac);outline-offset:-1px;transition:outline-color .3s}
 .num{flex:none;width:26px;height:26px;border-radius:50%;background:var(--bd);color:var(--tx);display:grid;place-items:center;font:700 12px system-ui}
 .mk b{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--card);color:var(--tx);border:2px solid var(--mut);font:700 12px system-ui,sans-serif;box-shadow:0 1px 3px rgba(0,0,0,.35)}
 .mk.on b{background:var(--ac);color:var(--acx);border-color:#fff;box-shadow:0 0 0 2px var(--ac)}
@@ -258,7 +260,7 @@ canvas{width:100%;height:auto;background:#fff;border:1px solid var(--bd);border-
 
 <div class="mod cl" id="mPdf"><div class="sheet">
   <h2 id="pdT">PDF del mese</h2>
-  <p class="sm" style="font-size:14px">Un PDF per ogni dottore di riferimento, con i pazienti del mese: ogni dottore riceve solo i suoi pazienti.</p>
+  <p class="sm" style="font-size:14px">Un PDF per ogni dottore di riferimento: ogni pagina è un suo paziente visitato nel mese (modello A4 da stampare). Di solito si inviano tutti; con «Scegli» puoi mandarne solo alcuni.</p>
   <div id="pdList"></div>
   <div class="btns" id="pdAllRow"><button id="pdAll" class="p">Crea tutti i PDF</button></div>
 </div></div>
@@ -363,7 +365,7 @@ canvas{width:100%;height:auto;background:#fff;border:1px solid var(--bd);border-
 
 <script>
 const $=s=>document.querySelector(s);
-const VER="10";   /* versione mostrata nel menu del profilo: alzarla a ogni rilascio (e anche V in sw.js) */
+const VER="11";   /* versione mostrata nel menu del profilo: alzarla a ogni rilascio (e anche V in sw.js) */
 const IP={
 rod:'<path d="M12 2.2v19.6" stroke-width="1.7"/><path d="M17.00 4.90C16.73 4.91 15.97 4.93 15.40 4.95C14.83 4.97 14.17 4.97 13.60 5.05C13.03 5.12 12.50 5.28 12.00 5.40C11.50 5.53 11.04 5.67 10.60 5.80C10.16 5.93 9.72 6.07 9.36 6.20C9.01 6.33 8.68 6.47 8.45 6.60C8.22 6.73 8.04 6.87 7.96 7.00C7.88 7.13 7.88 7.27 7.96 7.40C8.04 7.53 8.22 7.67 8.45 7.80C8.68 7.93 9.01 8.07 9.36 8.20C9.72 8.33 10.16 8.47 10.60 8.60C11.04 8.73 11.53 8.87 12.00 9.00C12.47 9.13 12.96 9.27 13.40 9.40C13.84 9.53 14.28 9.67 14.64 9.80C14.99 9.93 15.32 10.07 15.55 10.20C15.78 10.33 15.96 10.47 16.04 10.60C16.12 10.73 16.12 10.87 16.04 11.00C15.96 11.13 15.78 11.27 15.55 11.40C15.32 11.53 14.99 11.67 14.64 11.80C14.28 11.93 13.84 12.07 13.40 12.20C12.96 12.33 12.47 12.47 12.00 12.60C11.53 12.73 11.04 12.87 10.60 13.00C10.16 13.13 9.72 13.27 9.36 13.40C9.01 13.53 8.68 13.67 8.45 13.80C8.22 13.93 8.04 14.07 7.96 14.20C7.88 14.33 7.88 14.47 7.96 14.60C8.04 14.73 8.22 14.87 8.45 15.00C8.68 15.13 9.01 15.27 9.36 15.40C9.72 15.53 10.16 15.67 10.60 15.80C11.04 15.93 11.53 16.07 12.00 16.20C12.47 16.33 12.96 16.47 13.40 16.60C13.84 16.73 14.28 16.87 14.64 17.00C14.99 17.13 15.32 17.27 15.55 17.40C15.78 17.53 15.96 17.67 16.04 17.80C16.12 17.93 16.12 18.07 16.04 18.20C15.96 18.33 15.78 18.47 15.55 18.60C15.32 18.73 14.99 18.87 14.64 19.00C14.28 19.13 13.84 19.27 13.40 19.40C12.96 19.53 12.47 19.67 12.00 19.80C11.53 19.93 11.04 20.07 10.60 20.20C10.16 20.33 9.72 20.47 9.36 20.60C9.01 20.73 8.60 20.93 8.45 21.00C8.30 21.07 8.45 21.00 8.45 21.00" stroke-width="1.7"/><ellipse cx="16.55" cy="4.95" rx="1.75" ry="1.2" transform="rotate(8 16.55 4.95)" style="fill:currentColor;stroke:none"/>',
 users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.7a3.5 3.5 0 0 1 0 6.6M18 14.4c2.2.7 3.5 2.6 3.5 5.6"/>',
@@ -459,7 +461,7 @@ function migrate(o){o=o&&typeof o==="object"?o:{};const arr=a=>Array.isArray(a)?
   o.patients.forEach(p=>{if(p.doc!==undefined){if(!p.own)p.own=p.doc;delete p.doc}});
   const idm=new Map(),fx=id=>{if(id==null||id==="")return id;id=String(id);if(IDOK.test(id))return id;if(!idm.has(id))idm.set(id,uid());return idm.get(id)};
   o.patients.forEach(p=>{p.id=fx(p.id)||uid();p.own=fx(p.own);p.dr=fx(p.dr)});
-  o.doctors.forEach(d=>{d.id=fx(d.id)||uid();d.own=fx(d.own)});
+  o.doctors.forEach(d=>{d.id=fx(d.id)||uid();d.own=fx(d.own);if(d.indirizzo!==undefined&&typeof d.indirizzo!=="string")d.indirizzo=""});
   o.users.forEach(u=>{u.id=fx(u.id)||uid()});
   if(o.docs)o.docs.forEach(d=>{d.id=fx(d.id)||uid()});
   o.visits=o.visits.filter(v=>MONOK.test(String(v.month)));
@@ -533,21 +535,26 @@ function fchips(){const a=[];
   if(zset.size)a.push(`<button class="chip on" data-x="z">${zset.size===1?(zset.has("__none")?"Zona non indicata":esc([...zset][0])):zset.size+" zone"}${ic("x")}</button>`);
   if(nset.size)a.push(`<button class="chip on" data-x="n">${nset.size===1?(nset.has("__nv")?"Non visitati":esc([...nset][0])):nset.size+" motivi"}${ic("x")}</button>`);
   $("#fch").innerHTML=a.join("");$("#fch").style.display=a.length?"flex":"none";$("#fBtn").classList.toggle("p",!!a.length)}
+let GN={on:false,pos:null,busy:false},RT=null,RTn=null;   /* RT = percorso suggerito, RTn = numero di visita per paziente */   /* ordine del giro: on = dal più vicino, pos = posizione di partenza */
 function gbar(){const b=$("#gbar");b.style.display=giro?"block":"none";document.body.classList.toggle("g",giro);$("#add").style.display=giro?"none":"";
   $("#gBtn").className="gbtn"+(giro?"":" p");$("#gBtn").disabled=!giro&&!VL.length;
   $("#gBtn").innerHTML=giro?ic("x")+"Esci dal giro":ic("route")+"Avvia giro"+(VL.length?" ("+VL.length+")":"");
   if(!giro)return;
-  const ch=VL.filter(p=>!xs.has(p.id)),st=ch.filter(addr).sort(streetCmp),skipped=ch.length-st.length,mk=a=>encodeURIComponent(addr(a)+", Italia");
+  const ch=VL.filter(p=>!xs.has(p.id)),st0=ch.filter(addr),NR=RT,st=NR?NR.list:st0.sort(streetCmp),skipped=ch.length-st.length,mk=a=>encodeURIComponent(addr(a)+", Italia");
   let links="";
   for(let i=0;i<st.length;i+=10){const c=st.slice(i,i+10),dest=c[c.length-1],w=c.slice(0,-1);
     let u="https://www.google.com/maps/dir/?api=1&amp;travelmode=driving&amp;destination="+mk(dest);
     if(i>0)u+="&amp;origin="+mk(st[i-1]);
     if(w.length)u+="&amp;waypoints="+w.map(mk).join("%7C");
     links+=`<a class="act" href="${u}" target="_blank" rel="noopener">${ic("route")}${st.length>10?"Percorso "+(i/10+1)+" ("+c.length+")":"Apri percorso ("+c.length+(c.length===1?" tappa)":" tappe)")}</a>`}
-  b.innerHTML=`<div class="row" style="margin-bottom:8px"><b style="flex:1">${ch.length} di ${VL.length} selezionati</b><button id="gAll">Tutti</button><button id="gNone">Nessuno</button></div>`+(skipped?`<div class="sm" style="margin-bottom:6px">${skipped} senza indirizzo: esclusi dal percorso</div>`:"")+(ch.length?`<div class="acts" style="flex-wrap:wrap;margin:0">${links}<button id="gCede" class="act alt">${ic("swap")}Cedi</button><button id="gXls" class="act alt">${ic("table")}Excel</button><button id="gPdf" class="act alt">${ic("file")}PDF</button></div>`:`<div class="sm">Tocca i pazienti per selezionarli.</div>`)}
+  b.innerHTML=`<div class="row" style="margin-bottom:8px"><b style="flex:1">${ch.length} di ${VL.length} selezionati</b><button id="gAll">Tutti</button><button id="gNone">Nessuno</button></div><div class="row" style="margin-bottom:8px;gap:8px;flex-wrap:wrap"><button class="chip${GN.on?"":" on"}" id="gZone">Per zona</button><button class="chip${GN.on?" on":""}" id="gNear">${ic("locate")}Dal più vicino</button></div>`+(NR?`<div class="sm" style="margin-bottom:6px">Ordine suggerito: il numero accanto al nome è l’ordine di visita</div>`:"")+(NR&&NR.nopos?`<div class="sm" style="margin-bottom:6px">${NR.nopos} senza posizione sulla mappa: in fondo al giro</div>`:"")+(skipped?`<div class="sm" style="margin-bottom:6px">${skipped} senza indirizzo: esclusi dal percorso</div>`:"")+(ch.length?`<div class="acts" style="flex-wrap:wrap;margin:0">${links}<button id="gCede" class="act alt">${ic("swap")}Cedi</button><button id="gXls" class="act alt">${ic("table")}Excel</button><button id="gPdf" class="act alt">${ic("file")}PDF</button></div>`:`<div class="sm">Tocca i pazienti per selezionarli.</div>`)}
+/* con «Dal più vicino» l'elenco del giro si mostra nell'ordine suggerito: prima i selezionati con il numero di visita, poi gli altri */
+function routeSort(L){RT=RTn=null;if(!giro||!GN.on||!GN.pos)return;
+  const R=nearRoute(L.filter(p=>!xs.has(p.id)&&addr(p)),GN.pos),seen=new Set(R.list.map(p=>p.id));
+  L.splice(0,L.length,...R.list,...L.filter(p=>!seen.has(p.id)));RT=R;RTn=new Map(R.list.map((p,i)=>[p.id,i+1]))}
 function render(){
   applyTheme();
-  const L=results();VL=L;fchips();$("#monLbl").textContent=monLabel(month);banner();gbar();
+  const L=results();routeSort(L);VL=L;fchips();$("#monLbl").textContent=monLabel(month);banner();gbar();
   const tot=P().length,done=P().filter(p=>visd(p.id,month)).length,nvn=P().filter(p=>attempt(p.id,month)).length;
   const dc=me();$("#userBtn").hidden=!dc;if(dc)fitName();
   const fm=!!dc&&dc.sesso==="f";document.documentElement.dataset.sex=fm?"f":dc?"m":"";$("#hName").textContent=fm?"Deuxttò(rè)":"Deuxttò";setBar();bioUi();
@@ -555,15 +562,16 @@ function render(){
   $("#list").innerHTML=(tot?`<div class="sm">Visitati ${done} su ${tot}${nvn?" · non visitati "+nvn:""} in ${monLabel(month)}</div>`:"")+(L.length?L.map(p=>{const v=visd(p.id,month),at=attempt(p.id,month),on=giro?!xs.has(p.id):!!v,dt=x=>new Date(x.date).toLocaleDateString("it-IT");
     const stp=v?`<span class="stp on">Visitato il ${dt(v)}</span>`:at?`<span class="stp at">${esc(at.nota||"Non visitato")} · ${dt(at)}</span>`:`<span class="stp">Da visitare</span>`;
     return `<div class="pt ${giro&&on?"sel":""}" data-id="${p.id}">${giro?`<button class="ck ${on?"on":""}" data-k="${p.id}" aria-label="Seleziona">${on?ic("check"):""}</button>`:""}
-    <div class="inf" data-e="${p.id}"><div class="nm"><b>${esc(p.cognome)} ${esc(p.nome)}</b>${stp}</div>
+    <div class="inf" data-e="${p.id}"><div class="nm">${RTn&&RTn.get(p.id)&&RTn.get(p.id)<=RT.nh?`<span class="num">${RTn.get(p.id)}</span>`:""}<b>${esc(p.cognome)} ${esc(p.nome)}</b>${stp}</div>
     ${p.telefono?`<span class="ad">${esc(p.telefono)}</span>`:""}${addr(p)?`<span class="ad">${esc(addr(p))}</span>`:""}${p.zona?`<span class="sm">Zona: ${esc(p.zona)}</span>`:""}${p.dr&&drName(p.dr)?`<span class="sm">Dott. ${esc(drName(p.dr))}</span>`:""}
-    <div class="acts"><a class="act ${p.telefono?"":"off"}" href="tel:${esc((p.telefono||"").replace(/[^\d+]/g,""))}">${ic("phone")}Chiama</a><a class="act ${addr(p)?"":"off"}" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(addr(p)+", Italia")}" target="_blank" rel="noopener">${ic("pin")}Mappa</a></div>
+    <div class="acts"><a class="act ${p.telefono?"":"off"}" href="tel:${esc((p.telefono||"").replace(/[^\d+]/g,""))}">${ic("phone")}Chiama</a><a class="act ${addr(p)?"":"off"}" href="https://www.google.com/maps/search/?api=1&amp;query=${encodeURIComponent(addr(p)+", Italia")}" target="_blank" rel="noopener">${ic("pin")}Mappa</a>${giro?`<button class="act p" data-v="${p.id}">${ic("edit")}${v?"Vedi visita":"Registra visita"}</button>`:""}</div>
     ${v&&vtxt(v)?`<span class="sm">${esc(vtxt(v))}</span>`:""}${v&&v.nota?`<span class="sm nt">${esc(v.nota)}</span>`:""}</div>
     ${giro?"":`<button data-e="${p.id}" aria-label="Azioni: visita, modifica, cedi">${ic("more")}</button>`}</div>`}).join(""):`<div class="empty">${emptyMsg(tot)}</div>`);
 }
 $("#bk").onclick=e=>{if(e.target.closest("#bkGo"))exportData();else if(e.target.closest("#bkLater")){try{localStorage.setItem("dx-bk-snz",String(Date.now()+7*864e5))}catch(x){}banner()}};
 $("#list").onclick=e=>{
-  if(giro){const c=e.target.closest(".pt");if(c&&!e.target.closest("a,button[data-e]")){const id=c.dataset.id;xs.has(id)?xs.delete(id):xs.add(id);render();return}}
+  const vb=e.target.closest("button[data-v]");if(vb){const id=vb.dataset.v,v=visd(id,month);if(v)showVisit(v);else openVisit(id);return}
+  if(giro){const c=e.target.closest(".pt");if(c&&!e.target.closest("a,button[data-e],button[data-v]")){const id=c.dataset.id;xs.has(id)?xs.delete(id):xs.add(id);render();return}}
   const b=e.target.closest("button[data-e]")||(!e.target.closest("a")&&e.target.closest(".inf"));if(b)openAct(b.dataset.e)};
 /* azioni sul paziente: visita, modifica, cedi (tasto ⋮ o tocco sulla card) */
 let ACT=null;
@@ -574,8 +582,10 @@ function openAct(id){const p=S.patients.find(x=>x.id===id);if(!p)return;ACT=id;c
 $("#acV").onclick=()=>{const id=ACT;show("#mAct",false);const v=visd(id,month);if(v)showVisit(v);else openVisit(id)};
 $("#acE").onclick=()=>{const id=ACT;show("#mAct",false);openPt(id)};
 $("#acC").onclick=()=>{const id=ACT;show("#mAct",false);cedi([id])};
-$("#gBtn").onclick=()=>{giro=!giro;if(!giro)xs.clear();render();if(giro)scrollTo({top:0,behavior:"smooth"})};
+$("#gBtn").onclick=()=>{giro=!giro;GN.on=false;if(!giro)xs.clear();render();if(giro){scrollTo({top:0,behavior:"smooth"});if(mapAllowed()&&navigator.geolocation)gNear(true)}};
 $("#gbar").onclick=e=>{
+  if(e.target.closest("#gZone")){GN.on=false;render();return}
+  if(e.target.closest("#gNear")){gNear();return}
   if(e.target.closest("#gAll")){xs.clear();render()}
   else if(e.target.closest("#gNone")){VL.forEach(p=>xs.add(p.id));render()}
   else if(e.target.closest("#gCede"))cedi(VL.filter(p=>!xs.has(p.id)).map(p=>p.id));
@@ -719,15 +729,20 @@ async function importPdf(f){try{const buf=await f.arrayBuffer(),emb=pdfEmbedded(
 
 
 /* dottori di riferimento */
-async function newDoctor(){const n=await ask("Nuovo dottore","Nome e cognome del dottore di riferimento",{input:true,text:true,ok:"Aggiungi"});if(!n||!n.trim())return null;
-  const nm=n.trim(),ex=D().find(d=>d.nome.toLowerCase()===nm.toLowerCase());if(ex)return ex.id;
-  const d={id:uid(),nome:nm,own:cur};S.doctors.push(d);await save();return d.id}
+/* nome + indirizzo del dottore (l'indirizzo compare in cima al PDF del report; facoltativo). d = dottore da modificare, oppure null */
+async function askDoctor(d){
+  const n=await ask(d?"Modifica dottore":"Nuovo dottore","Nome e cognome del dottore di riferimento",{input:true,text:true,value:d?d.nome:"",ok:"Avanti"});if(n===null||!n.trim())return null;
+  const a=await ask("Indirizzo del dottore","Compare in cima al PDF del report. Puoi lasciarlo vuoto.",{input:true,text:true,value:d?d.indirizzo||"":"",ok:"Salva"});
+  return{nome:n.trim(),indirizzo:a===null?(d&&d.indirizzo)||"":a.trim()}}
+async function newDoctor(){const r=await askDoctor(null);if(!r)return null;
+  const ex=D().find(d=>d.nome.toLowerCase()===r.nome.toLowerCase());if(ex){if(r.indirizzo&&!ex.indirizzo){ex.indirizzo=r.indirizzo;await save()}return ex.id}
+  const d={id:uid(),nome:r.nome,indirizzo:r.indirizzo,own:cur};S.doctors.push(d);await save();return d.id}
 function docsList(){$("#dList").innerHTML=D().length?D().sort((a,b)=>a.nome.localeCompare(b.nome,"it")).map(d=>{const n=P().filter(p=>p.dr===d.id).length;
-  return `<div class="opt" style="justify-content:space-between"><span style="min-width:0"><b>${esc(d.nome)}</b><br><span class="sm">${n} ${n===1?"paziente":"pazienti"}</span></span><span class="row"><button data-r="${d.id}" aria-label="Rinomina">${ic("edit")}</button><button class="d" data-x="${d.id}" aria-label="Elimina">${ic("trash")}</button></span></div>`}).join(""):'<div class="empty">Nessun dottore. Aggiungine uno.</div>'}
+  return `<div class="opt" style="justify-content:space-between"><span style="min-width:0"><b>${esc(d.nome)}</b><br><span class="sm">${n} ${n===1?"paziente":"pazienti"}</span>${d.indirizzo?`<br><span class="sm">${esc(d.indirizzo)}</span>`:`<br><span class="sm">Nessun indirizzo</span>`}</span><span class="row"><button data-r="${d.id}" aria-label="Modifica">${ic("edit")}</button><button class="d" data-x="${d.id}" aria-label="Elimina">${ic("trash")}</button></span></div>`}).join(""):'<div class="empty">Nessun dottore. Aggiungine uno.</div>'}
 $("#dAdd").onclick=async()=>{if(await newDoctor())docsList()};
 $("#dList").onclick=async e=>{const b=e.target.closest("button");if(!b)return;
   const id=b.dataset.r||b.dataset.x,d=S.doctors.find(x=>x.id===id);if(!d)return;
-  if(b.dataset.r){const n=await ask("Rinomina dottore","Nome e cognome",{input:true,text:true,value:d.nome,ok:"Salva"});if(n&&n.trim()){d.nome=n.trim();await save();docsList();render()}}
+  if(b.dataset.r){const r=await askDoctor(d);if(r){d.nome=r.nome;d.indirizzo=r.indirizzo;await save();docsList();render()}}
   else{const aff=S.patients.filter(p=>p.dr===id);aff.forEach(p=>p.dr=null);S.doctors=S.doctors.filter(x=>x.id!==id);await save();docsList();render();
     toastU("Dottore eliminato",async()=>{S.doctors.push(d);aff.forEach(p=>p.dr=id);await save();docsList();render()})}};
 
@@ -758,6 +773,14 @@ $("#ptDel").onclick=async()=>{
   await save();show("#mPt",false);render();
   toastU("Paziente eliminato",async()=>{S.patients.push(pt);S.visits.push(...vs);await save();render()})};
 
+/* in giro, dopo una visita (o una nota): il percorso riparte dal paziente appena visto, l'elenco si riordina e si indica il prossimo */
+function afterVisit(pid,msg){
+  if(giro&&GN.on){const p=S.patients.find(x=>x.id===pid),q=p&&geoQ(p,defCity()),c=q&&S.geoc&&S.geoc[q.key];if(c)GN.pos=[c.lat,c.lng]}
+  render();if(!giro){toast(msg);return}
+  const nx=VL.find(x=>!xs.has(x.id)&&x.id!==pid&&!vis(x.id,month));
+  if(!nx){toast(msg+" · Giro completato");return}
+  toast(msg+" · Prossimo: "+(nx.cognome+" "+nx.nome).trim());
+  const el=document.querySelector('#list .pt[data-id="'+nx.id+'"]');if(el){el.classList.add("hl");el.scrollIntoView({block:"center",behavior:"smooth"});setTimeout(()=>el.classList.remove("hl"),2500)}}
 /* firma */
 const cv=$("#cv"),cx=cv.getContext("2d");let drawing=false,inked=false;
 function clearCv(){cx.fillStyle="#fff";cx.fillRect(0,0,cv.width,cv.height);cx.strokeStyle="#111";cx.lineWidth=3;cx.lineCap="round";cx.lineJoin="round";inked=false}
@@ -794,7 +817,7 @@ $("#vfOk").onclick=async()=>{const d=vfRead();if(!d||!VF)return;
   if(VF.edit){if(isNv(d.nota)){toast("Per segnare un’assenza annulla prima la visita");return}
     Object.assign(S.visits.find(x=>x.id===VF.edit),d);await save();show("#mVf",false);render();toast("Valori salvati");return}
   if(isNv(d.nota)){S.visits=S.visits.filter(v=>!(v.pid===VF.pid&&v.month===VF.month));
-    S.visits.push({id:uid(),pid:VF.pid,month:VF.month,date:new Date().toISOString(),nv:true,...d});await save();show("#mVf",false);render();toast(d.nota+": annotato");return}
+    S.visits.push({id:uid(),pid:VF.pid,month:VF.month,date:new Date().toISOString(),nv:true,...d});await save();show("#mVf",false);afterVisit(VF.pid,d.nota+": annotato");return}
   PEND=d;show("#mVf",false);openSig(VF.pid)};
 function openSig(pid){sigPid=pid;const p=S.patients.find(x=>x.id===pid);$("#sigTitle").textContent="Firma · "+p.cognome+" "+p.nome+" · "+monLabel(VF.month);clearCv();show("#mSig")}
 $("#sigClear").onclick=clearCv;$("#sigCancel").onclick=()=>show("#mSig",false);
@@ -802,7 +825,7 @@ $("#sigOk").onclick=async()=>{
   if(!inked){toast("Serve la firma");return}
   S.visits=S.visits.filter(v=>!(v.pid===sigPid&&v.month===VF.month&&v.nv));
   S.visits.push({id:uid(),pid:sigPid,month:VF.month,date:new Date().toISOString(),sig:cv.toDataURL("image/png"),...(PEND||{})});PEND=null;
-  await save();show("#mSig",false);render();toast("Visita registrata")};
+  await save();show("#mSig",false);afterVisit(sigPid,"Visita registrata")};
 function showVisit(v){visId=v.id;const p=S.patients.find(x=>x.id===v.pid);if(!p)return;
   $("#visTitle").textContent=p.cognome+" "+p.nome+" · "+monLabel(v.month);
   const kv=(a,b)=>`<div class="kv"><span>${a}</span><b>${esc(b)}</b></div>`;
@@ -836,41 +859,60 @@ $("#fx").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)re
   try{await needX();const wb=XLSX.read(await f.arrayBuffer());const rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{defval:""});
     const g=(r,k)=>{const key=Object.keys(r).find(x=>x.trim().toLowerCase()===k);return key?String(r[key]).trim():""};
     await addPatients(rows.map(r=>({nome:g(r,"nome"),cognome:g(r,"cognome"),indirizzo:g(r,"indirizzo"),civico:g(r,"civico"),cap:g(r,"cap"),citta:g(r,"città")||g(r,"citta")||g(r,"comune"),zona:g(r,"zona")||g(r,"quartiere"),telefono:g(r,"telefono"),dottore:g(r,"dottore")||g(r,"medico")})))}catch(err){toast("Impossibile leggere il file")}};
-/* PDF del mese: uno per ogni dottore di riferimento (ogni dottore riceve solo i suoi pazienti) */
+/* PDF del mese: uno per ogni dottore di riferimento; ogni pagina (A4, da stampare) è un suo paziente VISITATO. Si possono scegliere solo alcuni pazienti. */
 const drLabel=n=>/^dott/i.test(n)?n:"Dott. "+n;
 function pdfGroups(){const g=new Map();
-  S.visits.filter(v=>v.month===month).forEach(v=>{const pt=P().find(x=>x.id===v.pid);if(!pt)return;const k=pt.dr&&drName(pt.dr)?pt.dr:"__none";(g.get(k)||g.set(k,[]).get(k)).push({v,p:pt})});
+  S.visits.filter(v=>v.month===month&&!v.nv).forEach(v=>{const pt=P().find(x=>x.id===v.pid);if(!pt)return;const k=pt.dr&&drName(pt.dr)?pt.dr:"__none";(g.get(k)||g.set(k,[]).get(k)).push({v,p:pt})});
   return[...g.entries()].map(([k,a])=>({k,name:k==="__none"?"Senza dottore di riferimento":drLabel(drName(k)),items:a.sort((x,y)=>byName(x.p,y.p))})).sort((a,b)=>a.name.localeCompare(b.name,"it"))}
-$("#bPdf").onclick=()=>{const G=pdfGroups();if(!G.length){toast("Nessuna visita in "+monLabel(month));return}
+let PDS=new Map();   /* per dottore: id dei pazienti scelti (all'inizio tutti) */
+function pdUpd(k){const g=pdfGroups().find(x=>x.k===k),sel=PDS.get(k)||new Set(),n=sel.size,tot=g?g.items.length:0;
+  const c=document.querySelector('#pdList [data-c="'+k+'"]');if(c)c.textContent=n===tot?tot+(tot===1?" paziente visitato":" pazienti visitati"):n+" di "+tot+" pazienti visitati";
+  const bt=document.querySelector('#pdList [data-g="'+k+'"]');if(bt)bt.disabled=!n}
+$("#bPdf").onclick=()=>{const G=pdfGroups();if(!G.length){toast("Nessuna visita effettuata in "+monLabel(month));return}
+  PDS=new Map(G.map(g=>[g.k,new Set(g.items.map(x=>x.p.id))]));
   $("#pdT").textContent="PDF di "+monLabel(month);needP().catch(()=>{});
-  $("#pdList").innerHTML=G.map(g=>{const nv=g.items.filter(x=>x.v.nv).length,ok=g.items.length-nv;
-    return `<div class="opt" style="justify-content:space-between"><span style="min-width:0"><b>${esc(g.name)}</b><br><span class="sm">${ok} ${ok===1?"visitato":"visitati"}${nv?" · "+nv+" non "+(nv===1?"visitato":"visitati"):""}</span></span><button class="p" data-g="${esc(g.k)}" aria-label="Crea il PDF">${ic("file")}</button></div>`}).join("");
-  $("#pdAllRow").style.display=G.length>1?"":"none";show("#mPdf")};
-async function makePdf(g){await needP();const{jsPDF}=window.jspdf,d=new jsPDF({unit:"mm",format:"a4"}),u=me()||{};
-  const head=()=>{d.setFont(undefined,"bold");d.setFontSize(15);d.text("Deuxttò - Report mensile",14,16);d.setFont(undefined,"normal");d.setFontSize(10);
-    d.text(up1(monLabel(month)),14,23);d.text("Dottore: "+g.name,14,29);d.text("Visite effettuate da: "+(tit(u)+(u.nome||"")).trim(),14,35);d.setDrawColor(150);d.line(14,38,196,38)};
-  head();let y=44;const ok=g.items.filter(x=>!x.v.nv).length;
-  g.items.forEach(({v,p})=>{if(y>238){d.addPage();head();y=44}
-    d.setFont(undefined,"bold");d.setFontSize(11);d.text(p.cognome+" "+p.nome,14,y);d.setFont(undefined,"normal");d.setFontSize(9);
-    d.text((v.nv?"Non visitato · ":"Visita del ")+new Date(v.date).toLocaleDateString("it-IT"),14,y+5);
-    d.text(d.splitTextToSize(addr(p)+(p.telefono?" · Tel. "+p.telefono:""),112),14,y+10);
-    const vals=[v.pas&&v.pad?"PA "+v.pas+"/"+v.pad+" mmHg":"",v.spo2?"SpO2 "+v.spo2+"%":"",v.fc?"FC "+v.fc+" bpm":""].filter(Boolean).join("     ");
-    const no=NOTE_OPTS.find(o=>o.t===v.nota),nl=d.splitTextToSize("Note: "+(v.nota?(no?v.nota+" ("+no.h.charAt(0).toLowerCase()+no.h.slice(1)+")":v.nota):"-"),132),ex=(nl.length-1)*4;
-    d.text(vals||"Valori non rilevati",14,y+17);d.text(nl,14,y+22);
-    if(v.sig)d.addImage(v.sig,"PNG",150,y+2,44,18);else{d.setTextColor(120);d.text("Firma non disponibile",150,y+12);d.setTextColor(0)}
-    d.setDrawColor(210);d.line(14,y+27+ex,196,y+27+ex);y+=32+ex});
-  if(y>228){d.addPage();head();y=44}
-  y+=6;d.setFontSize(10);d.text("Pazienti nel report: "+g.items.length+" (visitati: "+ok+")",14,y);y+=22;
-  d.text("Data: ____ / ____ / ________",14,y);d.line(120,y,196,y);d.setFontSize(9);d.text("Firma del dottore",120,y+5);
-  const n=d.getNumberOfPages();for(let i=1;i<=n;i++){d.setPage(i);d.setFontSize(8);d.setTextColor(120);d.text("Pagina "+i+" di "+n,105,291,{align:"center"})}
+  $("#pdList").innerHTML=G.map(g=>`<div class="pdg"><div class="opt" style="justify-content:space-between"><span style="min-width:0"><b>${esc(g.name)}</b><br><span class="sm" data-c="${esc(g.k)}"></span></span><span class="row"><button data-t="${esc(g.k)}">Scegli</button><button class="p" data-g="${esc(g.k)}" aria-label="Crea il PDF">${ic("file")}</button></span></div>
+    <div class="pdsel" data-s="${esc(g.k)}" hidden><div class="row" style="margin:6px 0;gap:8px"><button data-all="${esc(g.k)}">Tutti</button><button data-none="${esc(g.k)}">Nessuno</button></div>${g.items.map(x=>`<label class="opt"><input type="checkbox" data-pk="${esc(g.k)}" data-pp="${esc(x.p.id)}" checked><span style="min-width:0"><b>${esc((x.p.cognome+" "+x.p.nome).trim())}</b><br><span class="sm">${esc(addr(x.p))}</span></span></label>`).join("")}</div></div>`).join("");
+  G.forEach(g=>pdUpd(g.k));$("#pdAllRow").style.display=G.length>1?"":"none";show("#mPdf")};
+/* modello A4 verticale: intestazione dottore, dati del paziente, firma dell'assistito (una volta), tabella del solo mese, data e firma del medico.
+   fit() manda a capo il testo dentro ogni colonna e spezza le parole troppo lunghe: il testo non esce mai dalla cella */
+async function makePdf(g){await needP();const{jsPDF}=window.jspdf,d=new jsPDF({unit:"mm",format:"a4"});
+  const ML=18,W=174,CW=[28,24,30,26,28,38],HD=[["MESE"],["DATA","VISITA"],["PRESSIONE","ARTERIOSA"],["SATURAZIONE"],["FREQUENZA","CARDIACA"],["NOTE"]];
+  const fit=(t,w)=>{const L=[];let c="";String(t||"").split(/\s+/).filter(Boolean).forEach(wd=>{const tr=c?c+" "+wd:wd;if(d.getTextWidth(tr)<=w){c=tr;return}if(c){L.push(c);c=""}
+    if(d.getTextWidth(wd)<=w){c=wd;return}[...wd].forEach(ch=>{if(d.getTextWidth(c+ch)>w){L.push(c);c=ch}else c+=ch})});if(c)L.push(c);return L.length?L:[""]};
+  const dr=g.k==="__none"?null:S.doctors.find(x=>x.id===g.k);
+  g.items.forEach(({v,p},idx)=>{if(idx)d.addPage();let y=24;d.setTextColor(0);d.setDrawColor(0);d.setLineWidth(.2);
+    if(dr){d.setFont(undefined,"bold");d.setFontSize(14);const nl=fit(drLabel(dr.nome).toUpperCase(),W);d.text(nl,ML,y);y+=nl.length*6;
+      if(dr.indirizzo){d.setFont(undefined,"normal");d.setFontSize(10);const al=fit(String(dr.indirizzo).toUpperCase(),W);d.text(al,ML,y);y+=al.length*5}
+      y+=10}else y+=6;
+    d.setFont(undefined,"bold");d.setFontSize(12);d.text("VISITA DOMICILIARE",ML,y);y+=11;
+    const field=(lab,val)=>{d.setFont(undefined,"normal");d.setFontSize(9);d.text(lab,ML,y);const lw=d.getTextWidth(lab)+3;d.setFont(undefined,"bold");d.setFontSize(10);const L=fit(val||"-",W-lw);d.text(L,ML+lw,y);y+=L.length*5+3};
+    field("ASSISTITO SIG.",(p.cognome+" "+p.nome).trim().toUpperCase());
+    field("RESIDENTE IN",addr(p).toUpperCase());
+    y+=3;d.setFont(undefined,"normal");d.setFontSize(9);d.text("FIRMA ASSISTITO",ML,y+6);const sx=ML+d.getTextWidth("FIRMA ASSISTITO")+4;let sh=0;
+    if(v.sig){try{const ip=d.getImageProperties(v.sig),k=Math.min(62/ip.width,26/ip.height);d.addImage(v.sig,"PNG",sx,y,ip.width*k,ip.height*k);sh=ip.height*k}catch(e){}}
+    if(!sh){d.setTextColor(120);d.text("Firma non disponibile",sx,y+6);d.setTextColor(0);sh=10}
+    y+=Math.max(sh,10)+12;
+    d.setFont(undefined,"bold");d.setFontSize(8);let x=ML;HD.forEach((l,i)=>{d.rect(x,y,CW[i],11);d.text(l,x+1.5,y+4.5);x+=CW[i]});y+=11;
+    d.setFont(undefined,"normal");d.setFontSize(9);
+    const cells=[up1(monLabel(v.month)).toUpperCase(),new Date(v.date).toLocaleDateString("it-IT"),v.pas&&v.pad?v.pas+"/"+v.pad+" mmHg":"",v.spo2?v.spo2+"%":"",v.fc?v.fc+" bpm":"",v.nota||""];
+    const cl=cells.map((t,i)=>fit(t,CW[i]-3)),rh=Math.max(12,Math.max(...cl.map(c=>c.length))*4.2+4);
+    x=ML;cl.forEach((c,i)=>{d.rect(x,y,CW[i],rh);d.text(c,x+1.5,y+5);x+=CW[i]});y+=rh;
+    y+=34;d.setFontSize(9);d.setLineDashPattern([.7,1.2],0);d.line(ML,y,ML+70,y);d.line(ML+104,y,ML+W,y);d.setLineDashPattern([],0);
+    d.text("DATA FIRMA",ML,y+5);d.text("FIRMA MEDICO",ML+104,y+5)});
   return{name:"report-"+month+"-"+(g.k==="__none"?"senza-dottore":g.name.toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,""))+".pdf",data:d.output("arraybuffer")}}
 async function savePdfs(fs){for(const f of fs)await folderSave("PDF",f.name,f.data);
   try{const arr=fs.map(f=>new File([f.data],f.name,{type:"application/pdf"}));if(navigator.canShare&&navigator.canShare({files:arr})){await navigator.share({files:arr,title:"Report "+monLabel(month)});return}}catch(e){if(e&&e.name==="AbortError")return}
   for(const f of fs)await saveFile(f.name,f.data,"application/pdf")}
-async function pdfRun(keys){const G=pdfGroups().filter(g=>keys.includes(g.k));if(!G.length)return;
+async function pdfRun(keys){const G=pdfGroups().filter(g=>keys.includes(g.k)).map(g=>({...g,items:g.items.filter(x=>(PDS.get(g.k)||new Set()).has(x.p.id))})).filter(g=>g.items.length);
+  if(!G.length){toast("Seleziona almeno un paziente");return}
   try{await needP()}catch(e){toast("Generatore PDF non caricato");return}
   try{const fs=[];for(const g of G)fs.push(await makePdf(g));show("#mPdf",false);await savePdfs(fs)}catch(e){toast("Impossibile creare il PDF")}}
-$("#pdList").onclick=e=>{const b=e.target.closest("[data-g]");if(b)pdfRun([b.dataset.g])};
+$("#pdList").onclick=e=>{const g=e.target.closest("[data-g]");if(g){pdfRun([g.dataset.g]);return}
+  const t=e.target.closest("[data-t]");if(t){const p=document.querySelector('#pdList [data-s="'+t.dataset.t+'"]');p.hidden=!p.hidden;return}
+  const al=e.target.closest("[data-all],[data-none]");if(al){const k=al.dataset.all||al.dataset.none,on=!!al.dataset.all,sel=PDS.get(k);
+    document.querySelectorAll('#pdList [data-pk="'+k+'"]').forEach(c=>{c.checked=on;on?sel.add(c.dataset.pp):sel.delete(c.dataset.pp)});pdUpd(k)}};
+$("#pdList").onchange=e=>{const c=e.target.closest("[data-pk]");if(!c)return;const sel=PDS.get(c.dataset.pk);if(!sel)return;c.checked?sel.add(c.dataset.pp):sel.delete(c.dataset.pp);pdUpd(c.dataset.pk)};
 $("#pdAll").onclick=()=>pdfRun(pdfGroups().map(g=>g.k));
 
 /* accesso e utenti */
@@ -990,7 +1032,7 @@ function cedi(pre){if(!P().length){toast("Non hai pazienti da cedere");return}
 async function moveTo(ids,t){const u=S.users.find(x=>x.id===t);if(!u)return;const set=new Set(ids),mv=S.patients.filter(p=>set.has(p.id));
   const old=mv.map(p=>({p,own:p.own,dr:p.dr}));
   const names=new Map();mv.forEach(p=>{if(p.dr&&!names.has(p.dr))names.set(p.dr,drName(p.dr))});
-  const map=new Map();names.forEach((nm,id)=>{let d=S.doctors.find(x=>x.own===t&&x.nome.toLowerCase()===nm.toLowerCase());if(!d){d={id:uid(),nome:nm,own:t};S.doctors.push(d)}map.set(id,d.id)});
+  const map=new Map();names.forEach((nm,id)=>{let d=S.doctors.find(x=>x.own===t&&x.nome.toLowerCase()===nm.toLowerCase());const ad=(S.doctors.find(x=>x.id===id)||{}).indirizzo||"";if(!d){d={id:uid(),nome:nm,indirizzo:ad,own:t};S.doctors.push(d)}else if(!d.indirizzo&&ad)d.indirizzo=ad;map.set(id,d.id)});
   mv.forEach(p=>{p.own=t;p.dr=p.dr?map.get(p.dr)||null:null});
   await save();show("#mSw",false);render();
   toastU(ids.length+" pazienti ceduti a "+u.nome,async()=>{old.forEach(o=>{o.p.own=o.own;o.p.dr=o.dr});await save();render()})}
@@ -998,14 +1040,14 @@ async function swSend(ids){const inc=$("#swV").checked,set=new Set(ids);
   const pw=await ask("Password del file","Scegli una password per cifrare il file e comunicala al collega su un altro canale. Vuoto = senza protezione.",{input:true,ok:"Continua"});if(pw===null)return;
   if(!pw&&!await ask("File in chiaro","Il file conterrà nomi, indirizzi"+(inc?" e firme":"")+" senza protezione. Continuare?",{ok:"Continua"}))return;
   const pts=S.patients.filter(p=>set.has(p.id)),refs=new Set(pts.map(p=>p.dr).filter(Boolean));
-  const o={scambio:1,da:(me()||{}).nome||"",docs:S.doctors.filter(d=>refs.has(d.id)).map(d=>({id:d.id,nome:d.nome})),patients:pts.map(p=>{const r={...p};delete r.own;return r}),visits:inc?S.visits.filter(v=>set.has(v.pid)):[]};
+  const o={scambio:1,da:(me()||{}).nome||"",docs:S.doctors.filter(d=>refs.has(d.id)).map(d=>({id:d.id,nome:d.nome,indirizzo:d.indirizzo||""})),patients:pts.map(p=>{const r={...p};delete r.own;return r}),visits:inc?S.visits.filter(v=>set.has(v.pid)):[]};
   let out;try{out=pw?await enc(JSON.stringify(o),pw):JSON.stringify(o)}catch(e){toast("Cifratura non disponibile");return}
   if(!await saveFile("deuxtto-pazienti-"+new Date().toISOString().slice(0,10)+".json",out,"application/json","Cessioni"))return;
   show("#mSw",false);
   const ps=S.patients.filter(p=>set.has(p.id)),vs=S.visits.filter(v=>set.has(v.pid));
   S.patients=S.patients.filter(p=>!set.has(p.id));S.visits=S.visits.filter(v=>!set.has(v.pid));await save();render();
   toastU(ids.length+" pazienti ceduti, tolti dal tuo elenco",async()=>{S.patients.push(...ps);S.visits.push(...vs);await save();render()})}
-function importDoctors(list){const m=new Map();(list||[]).forEach(d=>{let x=D().find(y=>y.nome.trim().toLowerCase()===String(d.nome).trim().toLowerCase());if(!x){x={id:uid(),nome:d.nome,own:cur};S.doctors.push(x)}m.set(d.id,x.id)});return m}
+function importDoctors(list){const m=new Map();(list||[]).forEach(d=>{let x=D().find(y=>y.nome.trim().toLowerCase()===String(d.nome).trim().toLowerCase());if(!x){x={id:uid(),nome:d.nome,indirizzo:d.indirizzo||"",own:cur};S.doctors.push(x)}else if(!x.indirizzo&&d.indirizzo)x.indirizzo=d.indirizzo;m.set(d.id,x.id)});return m}
 $("#fs").onchange=async e=>{const f=e.target.files[0];e.target.value="";if(!f)return;
   try{const o=await readFile(f,"Inserisci la password che ti ha dato il collega.");if(!o)return;
     if(!o.patients.length)throw 0;
@@ -1038,10 +1080,13 @@ function defCity(){const c={};P().forEach(p=>{const ct=(p.citta||"").trim();if(!
 function geoQ(p,d){const st=normStreet(p.indirizzo),citta=(p.citta||"").trim()||d.citta||"",cap=(p.cap||"").trim()||((!p.citta||p.citta.trim().toLowerCase()===(d.citta||"").toLowerCase())?d.cap||"":"");
   if(!st||!citta)return null;const loc=[cap,citta].filter(Boolean).join(" ");
   return{key:(st+", "+loc).toLowerCase(),q:st+", "+loc+", Italia",alt:cap?st+", "+citta+", Italia":null}}
-async function openMap(){
+async function mapConsent(){
   if(!mapAllowed()){
-    if(!await ask("Mappa e privacy","Per mettere i pazienti sulla mappa l’app chiede a OpenStreetMap la posizione di ogni via: invia solo il nome della via, il CAP e la città, mai il civico, i nomi o altri dati. Le tessere della mappa vengono scaricate da OpenStreetMap, che vede il tuo indirizzo IP e l’area che guardi. Le posizioni trovate restano salvate sul dispositivo.",{ok:"Mostra la mappa"}))return;
+    if(!await ask("Mappa e privacy","Per mettere i pazienti sulla mappa o ordinare il giro dal più vicino l’app chiede a OpenStreetMap la posizione di ogni via: invia solo il nome della via, il CAP e la città, mai il civico, i nomi o altri dati. Le tessere della mappa vengono scaricate da OpenStreetMap, che vede il tuo indirizzo IP e l’area che guardi. Le posizioni trovate restano salvate sul dispositivo.",{ok:"Mostra la mappa"}))return;
     try{localStorage.setItem("dx-map2","1")}catch(e){}}
+  return true}
+async function openMap(){
+  if(!await mapConsent())return;
   show("#mMap");$("#mapInfo").textContent="Carico la mappa";
   try{await needL()}catch(e){_l=null;show("#mMap",false);toast("Mappa non disponibile: serve la connessione a internet");return}
   if(!LMAP){LMAP=L.map("map").setView([42.5,12.5],5);L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{maxZoom:19,attribution:"© OpenStreetMap"}).addTo(LMAP);LGRP=L.layerGroup().addTo(LMAP)}
@@ -1077,7 +1122,7 @@ async function mapDraw(){const run=++mapRun,d=defCity();S.geoc=S.geoc||{};MS={};
   const items=results().map(p=>({p,g:geoQ(p,d)}));MI=items;renderMap(items,true);
   const seen=new Map();items.forEach(x=>{if(x.g&&!(x.g.key in S.geoc)&&!seen.has(x.g.key))seen.set(x.g.key,x.g)});
   const todo=[...seen.values()].sort(()=>Math.random()-.5);
-  const ask1=async q=>{const r=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=it&q="+encodeURIComponent(q));if(!r.ok)throw 0;const j=await r.json();return j[0]?{lat:+j[0].lat,lng:+j[0].lon}:0};
+  const ask1=geoAsk;
   for(let i=0;i<todo.length;i++){
     if(run!==mapRun||!$("#mMap").classList.contains("show"))return;
     $("#mapInfo").textContent="Cerco le posizioni: "+(i+1)+" di "+todo.length;
@@ -1087,6 +1132,36 @@ async function mapDraw(){const run=++mapRun,d=defCity();S.geoc=S.geoc||{};MS={};
     renderMap(items,false);
     if(i<todo.length-1)await sleep(1100)}
   await save();if(run!==mapRun)return;renderMap(items,true)}
+/* ricerca di una via su Nominatim (solo via, CAP e città) */
+const geoAsk=async q=>{const r=await fetch("https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=it&q="+encodeURIComponent(q));if(!r.ok)throw 0;const j=await r.json();return j[0]?{lat:+j[0].lat,lng:+j[0].lon}:0};
+/* cerca le vie che mancano in S.geoc (una al secondo circa, politica Nominatim); false se il servizio non risponde */
+async function geoFill(items,prog){S.geoc=S.geoc||{};const seen=new Map();items.forEach(x=>{if(x.g&&!(x.g.key in S.geoc)&&!seen.has(x.g.key))seen.set(x.g.key,x.g)});const todo=[...seen.values()];
+  for(let i=0;i<todo.length;i++){prog(i+1,todo.length);const g=todo[i];
+    try{let c=await geoAsk(g.q);if(!c&&g.alt){await sleep(1100);c=await geoAsk(g.alt)}S.geoc[g.key]=c}catch(e){if(i)await save();return false}
+    if(i<todo.length-1)await sleep(1100)}
+  if(todo.length)await save();return true}
+/* giro dal più vicino: parte dalla posizione dell'utente e finisce all'ultimo paziente (percorso aperto).
+   Vicino più vicino + miglioramento 2-opt sulla distanza in linea d'aria; chi non ha posizione (o è a più di 60 km dagli altri) va in fondo, per zona */
+function nearRoute(list,start){const d=defCity(),g=S.geoc||{};let have=[],rest=[];
+  list.forEach(p=>{const q=geoQ(p,d),c=q&&g[q.key];c?have.push({p,c:[c.lat,c.lng]}):rest.push(p)});
+  if(have.length>=3){const med=a=>{const v=a.slice().sort((x,y)=>x-y);return v[Math.floor(v.length/2)]},m=[med(have.map(x=>x.c[0])),med(have.map(x=>x.c[1]))];
+    const near=have.filter(x=>km(m,x.c)<=60);have.filter(x=>km(m,x.c)>60).forEach(x=>rest.push(x.p));have=near}
+  const n=have.length,D=have.map(a=>have.map(b=>km(a.c,b.c))),S0=have.map(a=>km(start,a.c)),dist=(a,b)=>a<0?S0[b]:D[a][b];
+  const left=new Set(have.map((x,i)=>i)),path=[];let cur=-1;
+  while(path.length<n){let b=-1,bd=Infinity;left.forEach(i=>{const dd=dist(cur,i);if(dd<bd){bd=dd;b=i}});path.push(b);left.delete(b);cur=b}
+  for(let it=0,imp=true;imp&&it<50;it++){imp=false;
+    for(let i=0;i<n-1;i++)for(let j=i+1;j<n;j++){const pv=i?path[i-1]:-1,a=path[i],b=path[j],nx=j<n-1?path[j+1]:null;
+      const before=dist(pv,a)+(nx!==null?D[b][nx]:0),after=dist(pv,b)+(nx!==null?D[a][nx]:0);
+      if(after<before-1e-9){path.splice(i,j-i+1,...path.slice(i,j+1).reverse());imp=true}}}
+  return{list:path.map(i=>have[i].p).concat(rest.sort(streetCmp)),nopos:rest.length,nh:n}}
+const where=()=>new Promise((res,rej)=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>res([p.coords.latitude,p.coords.longitude]),rej,{timeout:15000,maximumAge:60000}):rej());
+async function gNear(auto){if(GN.busy)return;
+  if(!await mapConsent())return;
+  GN.busy=true;toast("Cerco la tua posizione");
+  try{GN.pos=await where()}catch(e){GN.busy=false;if(!auto)toast("Non riesco a trovare la tua posizione: controlla il permesso di posizione");return}
+  const d=defCity(),items=VL.filter(p=>!xs.has(p.id)&&addr(p)).map(p=>({p,g:geoQ(p,d)}));
+  const ok=await geoFill(items,(a,b)=>toast("Cerco le posizioni: "+a+" di "+b));
+  GN.busy=false;if(!giro)return;GN.on=true;render();toast(ok?"Giro ordinato dal più vicino":"Servizio di mappe non raggiungibile: ordine parziale")}
 $("#mList").onclick=e=>{const s=e.target.closest("[data-s]");if(s){togSel(s.dataset.s,false);return}
   const f=e.target.closest("[data-f]");if(!f)return;const x=PINS.find(y=>y.p.id===f.dataset.f);if(!x)return;
   LMAP.setView(x.ll,Math.max(LMAP.getZoom(),16));
@@ -1101,7 +1176,7 @@ $("#mapLoc").onclick=()=>{if(!navigator.geolocation||!LMAP){toast("Posizione non
     if(LME)LME.remove();LME=L.circleMarker(MYPOS,{radius:8,color:"#fff",weight:3,fillColor:"#1a73e8",fillOpacity:1}).addTo(LMAP);
     renderMap(MI,true);toast("Elenco ordinato dal più vicino")},()=>toast("Non riesco a trovare la tua posizione"),{timeout:15000})};
 $("#mapGiro").onclick=()=>{const n=selN();if(!n){toast("Seleziona almeno un paziente");return}
-  show("#mMap",false);giro=true;render();scrollTo({top:0,behavior:"smooth"})};
+  show("#mMap",false);giro=true;GN.on=false;render();scrollTo({top:0,behavior:"smooth"});if(navigator.geolocation)gNear(true)};
 
 /* cartella dati (solo browser da computer) */
 const FSA=!!window.showDirectoryPicker;let dirH=null,dirOk=false;
